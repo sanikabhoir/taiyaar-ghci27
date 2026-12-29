@@ -31,8 +31,11 @@ export function pickModel(vendor: LlmEndpoint["vendor"], ids: string[]): string 
   return chat[0] ?? null;
 }
 
+/** The provider refused because of a rate or daily limit: asking again at once is pointless. */
+export class LlmBusyError extends Error {}
+
 /** The longest wait (seconds) worth making before trying again. */
-const MAX_WAIT_S = 8;
+const MAX_WAIT_S = 3;
 
 export class GrokLLM implements LLMProvider {
   readonly name: string;
@@ -46,6 +49,8 @@ export class GrokLLM implements LLMProvider {
     private fetchImpl: FetchLike = fetch,
     /** ms per second of retry-after (tests use 0) */
     private retryDelayMs = 1000,
+    /** Used in this order while the main model is over its limit (each model has its own). */
+    private backups: string[] = [],
   ) {
     this.name = `grok:${endpoint.vendor}`;
     this.model = model || null;
@@ -73,8 +78,27 @@ export class GrokLLM implements LLMProvider {
     return picked;
   }
 
+  /** model -> the time until which it is over its limit. */
+  private busyUntil = new Map<string, number>();
+
   private async call(system: string, content: Content, schema?: z.ZodType<unknown>, model?: string, signal?: AbortSignal): Promise<string> {
-    const useModel = model ?? (await this.resolveModel());
+    const main = model ?? (await this.resolveModel());
+    const models = model ? [model] : [main, ...this.backups.filter((m) => m !== main)];
+    const free = models.filter((m) => (this.busyUntil.get(m) ?? 0) <= Date.now());
+    let busy: LlmBusyError = new LlmBusyError(`${this.endpoint.vendor}: every model is over its limit`);
+    for (const m of free) {
+      try {
+        // with another model to try there is no reason to wait for this one
+        return await this.callModel(m, system, content, schema, signal, m !== free.at(-1));
+      } catch (err) {
+        if (!(err instanceof LlmBusyError)) throw err;
+        busy = err;
+      }
+    }
+    throw busy;
+  }
+
+  private async callModel(useModel: string, system: string, content: Content, schema: z.ZodType<unknown> | undefined, signal: AbortSignal | undefined, another: boolean): Promise<string> {
     const jsonSchema = schema ? (z.toJSONSchema(schema) as Record<string, unknown>) : null;
     const xai = this.endpoint.vendor === "xai";
     const sys = jsonSchema && !xai ? `${system}\n\nReply with ONE JSON object that matches this JSON schema:\n${JSON.stringify(jsonSchema)}` : system;
@@ -93,7 +117,7 @@ export class GrokLLM implements LLMProvider {
     // rate limit / busy: wait as the provider asks if it is short, at most twice
     for (let retry = 0; retry < 2 && (res.status === 429 || res.status === 503); retry++) {
       const asked = Number(res.headers.get("retry-after"));
-      if (asked > MAX_WAIT_S) break; // e.g. the daily limit ("try again in 14 minutes"): no use waiting
+      if (another || asked > MAX_WAIT_S) break; // e.g. the daily limit ("try again in 14 minutes"): no use waiting
       const wait = asked || 2 * (retry + 1);
       await new Promise((r) => setTimeout(r, wait * this.retryDelayMs));
       signal?.throwIfAborted();
@@ -105,7 +129,9 @@ export class GrokLLM implements LLMProvider {
     };
     if (!res.ok) {
       const msg = typeof json.error === "string" ? json.error : (json.error?.message ?? "");
-      throw new Error(`${this.endpoint.vendor} HTTP ${res.status}${msg ? `: ${msg.slice(0, 200)}` : ""}`);
+      if (res.status === 429) this.busyUntil.set(useModel, Date.now() + (Number(res.headers.get("retry-after")) || 5) * this.retryDelayMs);
+      const Failure = res.status === 429 || res.status === 503 ? LlmBusyError : Error;
+      throw new Failure(`${this.endpoint.vendor} HTTP ${res.status}${msg ? `: ${msg.slice(0, 200)}` : ""}`);
     }
     const choice = json.choices?.[0]?.message;
     if (choice?.refusal) throw new Error("model declined the request");

@@ -11,7 +11,7 @@ export default defineConfig({
     // API tests share one in-memory MongoDB; run files sequentially for determinism.
     fileParallelism: false,
     // Automated tests always use the mock providers, whatever keys are in .env.
-    env: { LLM_PROVIDER: "mock", SPEECH_PROVIDER: "mock", VOICE_ENABLED: "true", EMBEDDING_PROVIDER: "hash", NODE_ENV: "test", RATE_LIMIT: "off", OUTPUT_DIR: path.join(os.tmpdir(), "taiyaar-test-output") },
+    env: { LLM_PROVIDER: "mock", SPEECH_PROVIDER: "mock", VOICE_ENABLED: "true", EMBEDDING_PROVIDER: "hash", NODE_ENV: "test", RATE_LIMIT: "off", AI_REWRITES: "true", OUTPUT_DIR: path.join(os.tmpdir(), "taiyaar-test-output") },
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

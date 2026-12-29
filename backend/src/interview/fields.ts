@@ -84,6 +84,13 @@ export interface ReadbackCtx {
 }
 
 /** Read-back sentence for a number, e.g. "आपने कहा सिलाई मशीन पर ₹1,80,000 ख़र्च होगा। सही है?" */
+/** Puts the unit words in. Hindi nouns in -आ change before का, के, की ...: "एक कपड़ा" but "एक कपड़े का दाम". */
+export const withUnit = (text: string, unit: string, units: string) =>
+  text
+    .replace(/\{units\}/g, units)
+    .replace(/\{unit\}(?=\s+(?:का|के|की|को|पर|में|से)(?:\s|$))/g, unit.replace(/ा$/, "े"))
+    .replace(/\{unit\}/g, unit);
+
 export function readback(field: string, value: number, ctx: ReadbackCtx, lang: Lang): string {
   const rupees = formatInr(toPaise(value));
   const n = groupIndian(value);
@@ -104,8 +111,8 @@ export function readback(field: string, value: number, ctx: ReadbackCtx, lang: L
     default:
       if (field.startsWith("capex.")) return hi ? `आपने कहा ${ctx.item?.hi} पर ${rupees} ख़र्च होगा। सही है?` : `You said the ${ctx.item?.en.toLowerCase()} will cost ${rupees}. Is that right?`;
       return hi
-        ? `आपने कहा ${fieldDef(field).label.hi.replace("{unit}", unit)} ${rupees} है। सही है?`
-        : `You said ${fieldDef(field).label.en.replace("{unit}", unit)} is ${rupees}. Is that right?`;
+        ? `आपने कहा ${withUnit(fieldDef(field).label.hi, unit, unitN)} ${rupees} है। सही है?`
+        : `You said ${withUnit(fieldDef(field).label.en, unit, unitN)} is ${rupees}. Is that right?`;
   }
 }
 

@@ -16,7 +16,7 @@ export async function createLLM(): Promise<LLMProvider> {
   if (s.llmProvider === "grok") {
     if (s.llmEndpoint) {
       const { GrokLLM } = await import("./grok.js");
-      return new GrokLLM(s.llmEndpoint, s.llmModel, s.llmVisionModel, budgetedFetch("llm", s.llmDailyLimit));
+      return new GrokLLM(s.llmEndpoint, s.llmModel, s.llmVisionModel, budgetedFetch("llm", s.llmDailyLimit), undefined, s.llmBackupModels);
     }
     console.warn("LLM_PROVIDER=grok but no XAI_API_KEY, GROK_API_KEY or GROQ_API_KEY is set: using the mock provider.");
   } else if (s.llmProvider !== "mock") {

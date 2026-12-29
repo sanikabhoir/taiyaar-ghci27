@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
+import { generateChecked } from "../../src/llm/checked.js";
 import { GrokLLM, pickModel, stripFences } from "../../src/llm/grok.js";
 import type { LlmEndpoint } from "../../src/settings.js";
 
@@ -79,6 +80,22 @@ describe("Grok provider (offline, fake fetch)", () => {
     expect(await llm.text({ task: "checkin.fix", system: "S", prompt: "P", context: {} })).toBe("ठीक है।");
     expect(calls).toHaveLength(2);
     expect(calls[1].body).toMatchObject({ reasoning_effort: "low", include_reasoning: false });
+  });
+
+  it("a model over its limit: the next one answers at once, and the full one is left alone until it is free", async () => {
+    const { f, calls } = fakeFetch((_n, body) => (body?.model === "big" ? { status: 429, json: { error: { message: "limit" } } } : reply("ठीक है।")));
+    const llm = new GrokLLM(groq, "big", "", f, 1000, ["small"]);
+    const ask = () => llm.text({ task: "checkin.fix", system: "S", prompt: "P", context: {} });
+    expect(await ask()).toBe("ठीक है।");
+    expect(await ask()).toBe("ठीक है।");
+    expect(calls.map((c) => c.body!.model)).toEqual(["big", "small", "small"]);
+  });
+  it("every model over its limit: the template, without trying three times", async () => {
+    const { f, calls } = fakeFetch(() => ({ status: 429, json: { error: { message: "limit" } } }));
+    const llm = new GrokLLM(groq, "big", "", f, 0.001, ["small"]);
+    const out = await generateChecked({ llm, request: { task: "verdict.explain", system: "S", prompt: "P", context: {} }, lang: "en", allowed: [], fallback: () => "template" });
+    expect(out).toMatchObject({ text: "template", usedFallback: true, attempts: 1 });
+    expect(calls.length).toBeLessThanOrEqual(4);
   });
 
   it("an empty reply is an error, so the text is regenerated", async () => {

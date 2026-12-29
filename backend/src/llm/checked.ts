@@ -5,6 +5,7 @@
  */
 import { type Lang, languageInstruction, languageProblems } from "../lib/lang.js";
 import { getSettings } from "../settings.js";
+import { LlmBusyError } from "./grok.js";
 import { withinLimit } from "./timeLimit.js";
 import { type ValidatorOptions, validateNumbers } from "./numberValidator.js";
 import type { LLMProvider, TextRequest } from "./types.js";
@@ -46,6 +47,7 @@ export async function generateChecked(opts: {
       text = (await withinLimit(left, (signal) => opts.llm.text({ ...request, prompt, signal }))).trim();
     } catch (err) {
       console.warn(`LLM ${opts.request.task} failed (attempt ${attempt}):`, (err as Error).message);
+      if (err instanceof LlmBusyError) break; // over its limit: the template at once, not two more refused calls
       continue;
     }
     const v = validateNumbers(text, opts.allowed, opts.validator);

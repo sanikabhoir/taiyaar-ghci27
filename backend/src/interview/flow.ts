@@ -11,11 +11,13 @@ import type { BusinessType, ProjectInputRaw } from "../engine/types.js";
 import { extractNumbers, parseYesNo } from "../lib/hindiNumbers.js";
 import type { Lang } from "../lib/lang.js";
 import type { LLMProvider } from "../llm/types.js";
-import { type Bi, bothLangs, type FieldDef, FIELDS, fieldDef, readback } from "./fields.js";
-import { formatInr, toPaise } from "../engine/money.js";
+import { type Bi, bothLangs, type FieldDef, FIELDS, fieldDef, readback, withUnit } from "./fields.js";
+import { formatInr, groupIndian, toPaise } from "../engine/money.js";
 import { describeWork } from "./describeWork.js";
+import { passedClass8 } from "./education.js";
 import { amountPairs, type Pair } from "./pairs.js";
-import { type Extraction, extractFacts, looksLikeQuestion, MIN_ITEM_PRICE, quickExtract, ruleExtract, saysListDone, saysNone, saysSkip } from "./ruleExtract.js";
+import { clearNo, type Extraction, extractFacts, type Facts, looksLikeQuestion, MIN_ITEM_PRICE, quickExtract, ruleExtract, saysListDone, saysNone, saysSkip } from "./ruleExtract.js";
+import { readSentence, SPOKEN_AMOUNTS } from "./understand.js";
 
 export const MIN_CONFIDENCE = 0.6;
 
@@ -159,7 +161,7 @@ function labelOf(id: string, state: InterviewState, bench: BenchmarkLookup): Bi 
   const unit = unitOf(state, bench);
   const units = unitsOf(state, bench);
   const l = fieldDef(id).label;
-  return bothLangs((lang) => l[lang].replace("{units}", units[lang]).replace("{unit}", unit[lang]));
+  return bothLangs((lang) => withUnit(l[lang], unit[lang], units[lang]));
 }
 
 export function templateQuestion(id: string, state: InterviewState, bench: BenchmarkLookup): Bi {
@@ -168,7 +170,7 @@ export function templateQuestion(id: string, state: InterviewState, bench: Bench
   const unit = unitOf(state, bench);
   const units = unitsOf(state, bench);
   return bothLangs((lang) => {
-    let q = def.question[lang].replace(/\{units\}/g, units[lang]).replace(/\{unit\}/g, unit[lang]);
+    let q = withUnit(def.question[lang], unit[lang], units[lang]);
     if (id.startsWith("capex.")) q = q.replace("{item}", lang === "en" ? itemOf(id, state, bench).en.toLowerCase() : itemOf(id, state, bench).hi);
     return q;
   });
@@ -230,7 +232,11 @@ export async function extractField(llm: LLMProvider, def: FieldDef, id: string, 
     });
   } catch {
     ex = ruleExtract(def, answer);
+    // several numbers and no AI to say which one is meant: ask again instead of guessing
+    if (typeof ex.value === "number" && id !== "age" && extractNumbers(answer).length > 2) ex = { ...ex, confidence: 0.3 };
   }
+  // "no rent, I work from home" is not a "no" to this question
+  if (def.kind === "yesno" && ex.value === false && !clearNo(def.id, answer)) return { value: null, confidence: 0 };
   // Real models often return amounts as text ("50000", "₹44,000", "1.8 lakh"): make them numbers first,
   // so the safety check below always applies (a number as text must not slip past it).
   if (["number", "money", "capex", "capex_extra"].includes(def.kind) && typeof ex.value === "string") ex = { ...ex, value: numberFromText(ex.value) };
@@ -366,8 +372,9 @@ const BUSINESS_WORDS: Record<string, Bi> = {
 };
 
 /** Save every fact found in her message that is not answered yet; returns the fields saved. */
-function applyFacts(state: InterviewState, answer: string): string[] {
-  const facts = extractFacts(answer) as Record<string, string | number | boolean>;
+function applyFacts(state: InterviewState, answer: string, read: Facts): string[] {
+  // the rules win; the AI fills in what they did not find
+  const facts = { ...read, ...extractFacts(answer) } as Record<string, string | number | boolean>;
   const saved: string[] = [];
   for (const f of FACT_FIELDS) {
     const v = facts[f];
@@ -406,7 +413,16 @@ export async function handleAnswer(llm: LLMProvider, state: InterviewState, answ
   if (state.done) return handleOne(llm, state, answer, bench);
   // One message can carry several facts ("My name is Sunita, I am 28 ... namkeen ... in Nashik city"): save
   // them all, skip their questions, and say in one line what was understood.
-  const saved = applyFacts(state, answer);
+  const read = worthReading(state, answer) ? await readSentence(llm, answer) : { facts: {}, amounts: [] };
+  const saved = applyFacts(state, answer, read.facts);
+  const spoken = state.values.business_type ? read.amounts.filter((p) => !has(state, p.field)) : [];
+  if (spoken.length) {
+    // prices and daily sales she mentioned on the way: read back together with any other amount
+    const others = amountsIn(state, answer, bench).filter((p) => !spoken.some((s) => s.field === p.field || s.value === p.value));
+    state.transcript.push({ role: "founder", text: answer, field: state.current ?? undefined });
+    const reply = readbackAll(state, [...others, ...spoken], bench);
+    return withLine(state, notedLine(state, saved), reply);
+  }
   if (!saved.length) return handleOne(llm, state, answer, bench);
   const id = state.current ?? nextField(state, bench);
   const line = notedLine(state, saved);
@@ -418,11 +434,23 @@ export async function handleAnswer(llm: LLMProvider, state: InterviewState, answ
     return askNext(state, bench, line);
   }
   // the facts came with the answer to another question (e.g. a price): answer that too
-  const reply = await handleOne(llm, state, answer, bench);
+  return withLine(state, line, await handleOne(llm, state, answer, bench));
+}
+
+/** The same reply with "Noted: ..." in front, also in the saved chat. */
+function withLine(state: InterviewState, line: Bi, reply: Reply): Reply {
   const out = { ...reply, text: join(line, reply.text) };
   const last = state.transcript[state.transcript.length - 1];
   if (last?.role === "taiyaar") last.text = out.text;
   return out;
+}
+
+/** A long answer the rules may not fully understand: how she introduces herself, or prices and daily sales on the way. */
+function worthReading(state: InterviewState, answer: string): boolean {
+  if (state.pending || answer.trim().split(/\s+/).length < 6) return false;
+  const introduction = state.current === "name" && Object.keys(extractFacts(answer)).length < 4;
+  const prices = extractNumbers(answer).length >= 2 && SPOKEN_AMOUNTS.some((f) => !has(state, f));
+  return introduction || prices;
 }
 
 /** Several amounts, or an amount for another item than the one asked: each with its own field. Empty: one plain answer. */
@@ -456,6 +484,7 @@ function listAmounts(state: InterviewState, items: Pair[], bench: BenchmarkLooku
       .map((p, i) => {
         const label = p.field === "capex_extra" ? itemName(p.name ?? "", i + 1, lang) : labelOf(p.field, state, bench)[lang];
         if (p.value === 0 && p.field.startsWith("capex.")) return lang === "hi" ? `${label} नहीं चाहिए` : `${label} not needed`;
+        if (p.field === "expected_units_per_day" || p.field === "daily_capacity") return `${label} ${groupIndian(p.value)}`;
         return `${label} ${formatInr(toPaise(p.value))}`;
       })
       .join(", "),
@@ -560,7 +589,7 @@ async function handleOne(llm: LLMProvider, state: InterviewState, answer: string
   const def = fieldDef(id);
   if (state.offer === id && saysSkip(answer)) return handleSkip(state, bench);
   const question = templateQuestion(id, state, bench);
-  const notUnderstood = join(MSG.notUnderstood, { hi: " ", en: " " });
+  const notUnderstood: Bi = { hi: `${MSG.notUnderstood.hi} `, en: `${MSG.notUnderstood.en} ` };
 
   // amounts for several things, or for another thing than the one asked: each goes to its own question
   const pairs = amountsIn(state, answer, bench);
@@ -647,6 +676,7 @@ export function toProjectInput(state: InterviewState, bench: BenchmarkLookup): P
     age: Number(v("age")),
     gender: v("is_woman") === true ? "female" : "male",
     socialCategory: (["general", "sc", "st", "obc", "minority"].includes(cat) ? cat : "general") as "general",
+    passedClass8: passedClass8(String(v("education") ?? "")),
     capexItems: capexItems.length ? capexItems : [{ name: "Equipment", labelHi: "सामान", amount: 0, kind: "machine" }],
     pricePerUnit: Number(v("price_per_unit")),
     rawMaterialPerUnit: Number(v("raw_material_per_unit")),

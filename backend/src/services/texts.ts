@@ -1,11 +1,13 @@
 /**
- * The verdict and summary texts. A page gets the stored text, or at once the template built from the
- * engine's numbers; the LLM text is written in the background, once per language and profile version.
+ * The verdict and summary texts, built by code from the engine's numbers. With AI_REWRITES=true the LLM rewords
+ * them in the background, once per language and profile version. This is off by default: even with every number
+ * checked, a reworded sentence can say something slightly wrong about her loan.
  * Nothing here makes a request wait for the LLM.
  */
 import { projects, type ProjectFileDoc, type StoredText, type TextKind } from "../db/repositories.js";
 import type { Lang } from "../lib/lang.js";
 import { getLLM } from "../llm/index.js";
+import { getSettings } from "../settings.js";
 import { audioSummary, explainVerdict, templateText } from "../outputs/explain.js";
 
 /** The LLM was busy and the template was stored: try again when a page is opened after this time. */
@@ -33,8 +35,9 @@ function writeInBackground(file: ProjectFileDoc, lang: Lang, kind: TextKind): Pr
   return job;
 }
 
-/** The text to show now. Starts writing the LLM text if it is missing; never waits for it. */
+/** The text to show now. Never waits for the LLM. */
 export function textNow(file: ProjectFileDoc, lang: Lang, kind: TextKind): Pick<StoredText, "text" | "source"> {
+  if (!getSettings().aiRewrites) return { text: templateText(file, lang, kind), source: "template" };
   const stored = file.texts[lang]?.[kind];
   const due = !stored || (stored.source === "template" && Date.now() - new Date(stored.at).getTime() > RETRY_TEMPLATE_MS);
   if (due) void writeInBackground(file, lang, kind);
@@ -43,5 +46,6 @@ export function textNow(file: ProjectFileDoc, lang: Lang, kind: TextKind): Pick<
 
 /** After a save: write both texts in her language, one after the other (kinder to the provider's rate limit). */
 export function prepareTexts(file: ProjectFileDoc, lang: Lang): void {
+  if (!getSettings().aiRewrites) return;
   void writeInBackground(file, lang, "verdict").then(() => writeInBackground(file, lang, "summary"));
 }

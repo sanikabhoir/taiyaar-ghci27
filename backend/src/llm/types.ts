@@ -3,8 +3,10 @@ import type { z } from "zod";
 
 export type LlmTask =
   | "interview.extract"
+  | "interview.sentence"
   | "verdict.explain"
   | "scheme.answer"
+  | "scheme.searchWords"
   | "quotation.read"
   | "summary.audio"
   | "rehearsal.feedback"

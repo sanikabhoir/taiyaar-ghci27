@@ -58,6 +58,7 @@ export function amountPairs(text: string, items: Item[], current: string | null)
     if (numbers.length === 0) {
       const field = matchField(clause.toLowerCase().normalize("NFC"), items);
       if (field?.startsWith("capex.") && saysNone(clause)) out.push({ field, value: 0 }); // "packing machine not needed"
+      else if (field?.startsWith("monthly_") && saysNone(clause)) out.push({ field, value: 0 }); // "no rent"
       continue;
     }
     // "2 fryers 40 hazaar": a small number next to a price is a count, not a price

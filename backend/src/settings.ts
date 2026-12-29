@@ -56,8 +56,12 @@ export interface Settings {
   llmModel: string;
   /** Empty = the provider is not used for photos; the quotation check then works by typing amounts. */
   llmVisionModel: string;
+  /** Models of the same provider used while LLM_MODEL is over its rate or daily limit. */
+  llmBackupModels: string[];
   /** The longest anything waits for the LLM (ms), retries included; then the template text is used. */
   llmTimeoutMs: number;
+  /** Let the AI reword the verdict and the summary. Off: she reads the texts written by code, which are always exact. */
+  aiRewrites: boolean;
   speechProvider: string;
   voiceEnabled: boolean;
   embeddingProvider: string;
@@ -97,6 +101,8 @@ export function loadSettings(): Settings {
     llmEndpoint: detectLlmEndpoint(),
     llmModel: env("LLM_MODEL"),
     llmVisionModel: env("LLM_VISION_MODEL"),
+    llmBackupModels: env("LLM_BACKUP_MODELS", detectLlmEndpoint()?.vendor === "groq" ? "openai/gpt-oss-20b,qwen/qwen3.8-27b" : "").split(",").map((m) => m.trim()).filter(Boolean),
+    aiRewrites: env("AI_REWRITES", "false") === "true",
     llmTimeoutMs: Number(env("LLM_TIMEOUT_MS", "8000")),
     speechProvider: env("SPEECH_PROVIDER", "mock"),
     voiceEnabled: env("VOICE_ENABLED", "true") === "true",

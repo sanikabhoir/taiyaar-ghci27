@@ -157,6 +157,7 @@ export interface Facts {
 
 const NAME_WORD = "[A-Za-z\\p{Script=Devanagari}]+"; // needs the u flag (both users have it)
 const NOT_A_NAME = new Set(["hai", "hain", "hoon", "hu", "is", "and", "aur", "i", "main", "मैं", "है", "हूँ", "और", "ji", "जी", "umar", "umra", "age", "उम्र", "from", "se", "से"]);
+const NOT_A_FIRST_NAME = new Set(["indian", "hindu", "muslim", "christian", "sikh", "jain", "buddhist", "dalit", "maharashtrian", "married", "widowed", "single", "ready", "fine"]);
 const NAME_RE = new RegExp(`(?:my name is|my name's|i am called|i'm called|mera naam|mera nam|meraa naam|mera name|मेरा नाम)\\s+(${NAME_WORD}(?:\\s+${NAME_WORD})?)`, "iu");
 // only clear statements of age ("28 years old", "I am 28", "28 saal ki hoon", "उम्र 28"), never "12 years experience"
 const AGE_RE = /(?:^|[^\d])(\d{2})\s*(?:years?\s+old|yrs?\s+old|saal ki|sal ki|baras ki|साल की|वर्ष की|बरस की)(?=$|[^\p{L}])/iu;
@@ -169,8 +170,10 @@ const PLACE_RE = new RegExp(
   `(?:\\bin|\\bat|\\bfrom)\\s+([A-Z][A-Za-z]+)(?:\\s+(city|town|village|district))?|(${NAME_WORD})\\s+(${[...PLACE_WORDS.rural, ...PLACE_WORDS.urban].join("|")})(?:\\s+(?:mein|me|में|se|से))?`,
   "u",
 );
+/** "सतारा के पास गाँव में", "Satara ke paas ek gaon": the town she names, not the word "near". */
+const NEAR_RE = new RegExp(`(${NAME_WORD})\\s+(?:के पास|के नज़दीक|ke paas|ke pass|ke najdeek)(?=.{0,20}(?:${[...PLACE_WORDS.rural, ...PLACE_WORDS.urban].join("|")}))`, "iu");
 const NOT_A_PLACE = new Set([
-  "mere", "my", "our", "the", "a", "an", "apne", "hamare", "ek", "us", "is", "kaam", "kam", "ka", "ki", "ke", "mein", "hindi", "english", "pmegp", "mudra",
+  "paas", "pass", "ke paas", "near", "पास", "नज़दीक", "नजदीक", "छोटे", "chhote", "mere", "my", "our", "the", "a", "an", "apne", "hamare", "ek", "us", "is", "kaam", "kam", "ka", "ki", "ke", "mein", "hindi", "english", "pmegp", "mudra",
   "मेरे", "हमारे", "अपने", "एक", "उस", "इस", "काम", "का", "की", "के", "में", "हिंदी",
 ]);
 
@@ -188,6 +191,14 @@ export function extractFacts(text: string): Facts {
     }
     if (parts.length) out.name = parts.join(" ");
   }
+  if (!out.name) {
+    // "I am Farida, 41": a capitalised word followed by a comma or the end
+    const i = t.match(/^\s*(?:(?:hi|hello|namaste)[,!]?\s+)?(?:I am|I'm)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s*(?:,\s*(\d{2})(?!\d))?(?=[,.]|\s+and\b|\s*$)/);
+    if (i && !NOT_A_FIRST_NAME.has(i[1].toLowerCase())) {
+      out.name = i[1];
+      if (i[2] && Number(i[2]) >= 10 && Number(i[2]) <= 90) out.age = Number(i[2]);
+    }
+  }
   const a = t.match(AGE_RE) ?? t.match(AGE_RE2);
   if (a) {
     const age = Number(a[1]);
@@ -199,11 +210,13 @@ export function extractFacts(text: string): Facts {
       break;
     }
   }
+  const near = t.match(NEAR_RE);
+  if (near && !NOT_A_PLACE.has(near[1].toLowerCase())) out.location = near[1];
   const p = t.match(PLACE_RE);
   if (p) {
     const place = p[1] ?? p[3];
     const kind = (p[2] ?? p[4] ?? "").toLowerCase();
-    if (place && !NOT_A_PLACE.has(place.toLowerCase()) && !Object.values(BUSINESS_WORDS).some((l) => (l as readonly string[]).includes(place.toLowerCase()))) out.location = place;
+    if (!out.location && place && !NOT_A_PLACE.has(place.toLowerCase()) && !Object.values(BUSINESS_WORDS).some((l) => (l as readonly string[]).includes(place.toLowerCase()))) out.location = place;
     if (PLACE_WORDS.urban.includes(kind)) out.area = "urban";
     else if (PLACE_WORDS.rural.includes(kind)) out.area = "rural";
   }
@@ -232,7 +245,7 @@ const CLASS_WORDS: Array<[number, RegExp]> = [
   [10, words(["tenth", "dasvi", "dasvin", "matric", "दसवीं", "मैट्रिक"])],
   [12, words(["twelfth", "barahvi", "barhvi", "barvi", "intermediate", "बारहवीं", "इंटरमीडिएट"])],
 ];
-const STUDY = /stud(y|ied)|educat|\bpass\b|class|standard|school|padh|parh|degree|complete|पढ़|पास|कक्षा|स्कूल/iu;
+const STUDY = /graduat|स्नातक|ग्रेजुएट|stud(y|ied)|educat|\bpass\b|class|standard|school|padh|parh|degree|complete|पढ़|पास|कक्षा|स्कूल/iu;
 const DEGREE = /(?:^|[^\p{L}])(b\.?\s?a|b\.?\s?com|b\.?\s?sc|b\.?\s?ed|m\.?\s?a|m\.?\s?com|m\.?\s?sc|iti|diploma|graduate|graduation|स्नातक|ग्रेजुएट|डिप्लोमा|बी\.?\s?ए|एम\.?\s?ए|बी\.?\s?कॉम)\.?(?=$|[^\p{L}])/iu;
 const NO_SCHOOL = /never (went to school|studied)|no (schooling|education)|not studied|padhi nahi|padhai nahi|anpadh|पढ़ी नहीं|पढ़ाई नहीं|अनपढ़/iu;
 
@@ -254,6 +267,7 @@ export function educationIn(text: string, asked = false): string | null {
   return hi ? `${n}वीं` : n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`;
 }
 
+const WOMAN_WORD = new Set(["woman", "female", "lady", "mahila", "aurat", "stree", "महिला", "औरत", "स्त्री"]);
 const WOMAN = /\b(i am|i'm)\s+(a|an)\s+(\w+\s+)?(woman|lady|female|housewife)\b|\bmain\s+(ek\s+)?(\w+\s+)?(mahila|aurat)\b(?!.*\bnahi)|मैं\s+(एक\s+)?(महिला|औरत)(?!.*नहीं)/iu;
 const NO_LOAN = /\bno\s+(other\s+|old\s+|existing\s+|running\s+|current\s+)*loans?\b(?!\s*need)|\b(don't|do not) have (a|any)( other)? loan|\bkoi\s+(aur\s+|purana\s+)?(loan|karz)\s+(nahi|nahin)\b(?!\s*chah)|कोई\s+(और\s+|पुराना\s+)?(लोन|क़र्ज़|कर्ज़)\s+नहीं(?!\s*चाह)/iu;
 const HAS_LOAN = /\bi have (a|one|another)( other)?( running| old| existing)? loan\b|\b(loan|karz)\s+chal raha|लोन\s+चल रहा/iu;
@@ -268,11 +282,21 @@ function personalFacts(t: string): Facts {
   for (const [key, re] of CATEGORY) if (re.test(t)) out.social_category ??= key;
   const edu = educationIn(t);
   if (edu) out.education = edu;
-  if (WOMAN.test(t)) out.is_woman = true;
+  if (WOMAN.test(t) || (parts.length > 1 && parts.some((p) => WOMAN_WORD.has(p)))) out.is_woman = true;
   if (NO_LOAN.test(t)) out.existing_loans = false;
   else if (HAS_LOAN.test(t)) out.existing_loans = true;
   return out;
 }
+
+const ABOUT: Record<string, RegExp> = {
+  is_woman: words(["woman", "lady", "husband", "man", "brother", "son", "father", "mahila", "aurat", "pati", "bhai", "beta", "purush", "महिला", "औरत", "पति", "भाई", "बेटा", "पुरुष", "पिता"]),
+  existing_loans: words(["loan", "loans", "karz", "karza", "emi", "udhaar", "लोन", "क़र्ज़", "कर्ज़", "कर्ज", "उधार", "किस्त"]),
+};
+/** A "no" that answers this question: short, starting with "no", or about the thing asked. "Kiraya nahi hai" is not. */
+export const clearNo = (id: string, answer: string) =>
+  parseYesNo(answer) === "no" && (wordCount(answer) <= 2 || /^\s*(no|nope|nahi|nahin|ji nahi|नहीं|नही|जी नहीं)(?=$|[^\p{L}\p{M}])/iu.test(answer.normalize("NFC")) ||
+    // the "no" and the thing asked are in the same part: "महिला, कोई लोन नहीं" is a no to the loan only
+    answer.split(/[,;.।!?\n]/).some((part) => parseYesNo(part) === "no" && (ABOUT[id]?.test(nfc(part)) ?? false)));
 
 const wordCount = (t: string) => t.trim().split(/\s+/).length;
 /** A different period than the question's ("700 a week" for daily sales): needs a closer look. */
@@ -289,6 +313,7 @@ export function quickExtract(def: FieldDef, answer: string): Extraction | null {
   if (saysDontKnow(answer)) return nothing;
   switch (def.kind) {
     case "yesno":
+      if (rule.value === false && !clearNo(def.id, answer)) return null;
       return rule.value !== null && n <= 6 && !looksLikeQuestion(answer) ? rule : null;
     case "enum": {
       const keys = Object.entries(def.options ?? {}).filter(([, list]) => words([...list]).test(nfc(answer)));

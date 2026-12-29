@@ -15,7 +15,7 @@ describe("unit nouns in the chat", () => {
   it("'one garment' in price questions; 'how many garments' in count questions", () => {
     const s = tailoring();
     expect(templateQuestion("price_per_unit", s, benchLookup).en).toContain("one garment");
-    expect(templateQuestion("price_per_unit", s, benchLookup).hi).toContain("एक कपड़ा");
+    expect(templateQuestion("price_per_unit", s, benchLookup).hi).toContain("एक कपड़े");
     expect(templateQuestion("daily_capacity", s, benchLookup).en).toContain("garments");
     expect(templateQuestion("daily_capacity", s, benchLookup).hi).toContain("कपड़े");
     expect(templateQuestion("expected_units_per_day", s, benchLookup).en).toMatch(/how many garments/i);
