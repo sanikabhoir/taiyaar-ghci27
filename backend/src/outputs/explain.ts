@@ -47,6 +47,14 @@ const hello = (f: KeyFacts, lang: Lang) => (f.name ? (lang === "hi" ? `${f.name}
 const comfortable = (f: KeyFacts) => f.instalmentComfort === "comfortable";
 
 function keepLine(f: KeyFacts, lang: Lang): string {
+  if (f.monthlySurplus < 0)
+    return lang === "hi"
+      ? `महीने का ख़र्च कमाई से लगभग ${rs(-f.monthlySurplus)} ज़्यादा है, इसलिए ${rs(f.emi)} की किस्त के लिए पैसे नहीं बचते।`
+      : `Your costs are about ${rs(-f.monthlySurplus)} a month more than your earnings, so nothing is left for the instalment of ${rs(f.emi)}.`;
+  if (f.instalmentComfort === "short")
+    return lang === "hi"
+      ? `सारे ख़र्च निकालकर हर महीने लगभग ${rs(f.monthlySurplus)} बचते हैं। किस्त ${rs(f.emi)} की है, यानी बचत से ज़्यादा।`
+      : `After all costs you keep about ${rs(f.monthlySurplus)} a month. The instalment is ${rs(f.emi)}, which is more than that.`;
   if (lang === "hi")
     return `सारे ख़र्च निकालकर हर महीने लगभग ${rs(f.monthlySurplus)} बचते हैं। आपकी किस्त ${rs(f.emi)} है, इसलिए ${comfortable(f) ? "आप इसे आराम से भर सकती हैं" : "आप इसे भर सकती हैं, पर ध्यान से चलाना होगा"}।`;
   return `After all costs you keep about ${rs(f.monthlySurplus)} a month. Your instalment is ${rs(f.emi)}, so ${comfortable(f) ? "you can pay it comfortably" : "you can pay it, but money will be tight"}.`;
@@ -55,18 +63,18 @@ function keepLine(f: KeyFacts, lang: Lang): string {
 function riskLine(f: KeyFacts, lang: Lang): string {
   const r = f.risks[0];
   if (!r) return "";
-  return lang === "hi" ? `एक जोखिम: ${r.textHi} ${r.fixHi}` : `One risk: ${r.textEn} ${r.fixEn}`;
+  return lang === "hi" ? `जोखिम यह है: ${r.textHi} ${r.fixHi}` : `The risk: ${r.textEn.replace(/^If/, "if")} ${r.fixEn}`;
 }
 
 /** The verdict paragraph without the greeting (the greeting is added by code). */
-export function verdictBody(f: KeyFacts, lang: Lang): string {
+export function verdictBody(f: KeyFacts, lang: Lang, withRisk = true): string {
   const top = f.reasons[0];
   const two = f.reasons.slice(0, 2);
   if (lang === "hi") {
     if (f.verdict === "READY")
       return tidy(
-        `${f.risks.length ? "आपकी योजना तैयार है, पर एक जोखिम है" : "आपकी योजना तैयार है"}: ${f.schemeHi} में ${rs(f.loan)} का लोन। ${keepLine(f, "hi")} ` +
-          `बिक्री ${f.salesDropPct}% गिर जाए, तब भी किस्त भर जाएगी। ${riskLine(f, "hi")}`,
+        `${f.schemeHi} में ${rs(f.loan)} के लोन के लिए आपकी योजना तैयार है${f.risks.length ? ", पर एक जोखिम है" : ""}। ${keepLine(f, "hi")} ` +
+          `बिक्री ${f.salesDropPct}% गिर जाए, तब भी किस्त भर जाएगी। ${withRisk ? riskLine(f, "hi") : ""}`,
       );
     if (f.verdict === "READY_WITH_SMALLER_LOAN")
       return tidy(
@@ -77,8 +85,8 @@ export function verdictBody(f: KeyFacts, lang: Lang): string {
   }
   if (f.verdict === "READY")
     return tidy(
-      `${f.risks.length ? "your plan is ready, with one risk" : "your plan is ready"}: a loan of ${rs(f.loan)} under ${f.scheme}. ${keepLine(f, "en")} ` +
-        `Even if sales fall by ${f.salesDropPct}%, you can still pay it. ${riskLine(f, "en")}`,
+      `your plan is ready for a ${f.scheme} loan of ${rs(f.loan)}${f.risks.length ? ", with one risk" : ""}. ${keepLine(f, "en")} ` +
+        `Even if sales fall by ${f.salesDropPct}%, you can still pay it. ${withRisk ? riskLine(f, "en") : ""}`,
     );
   if (f.verdict === "READY_WITH_SMALLER_LOAN")
     return tidy(
@@ -91,6 +99,8 @@ export function verdictBody(f: KeyFacts, lang: Lang): string {
 /** Greeting + body; English starts with a capital when there is no name. */
 function withHello(f: KeyFacts, lang: Lang, body: string): string {
   const h = hello(f, lang);
+  // "Sunita, your plan", not "Sunita, Your plan"
+  if (lang === "en" && h) return h + body.replace(/^(Your|You|The|This|A|An|Taking|After|Right)\b/, (w) => w.toLowerCase());
   if (lang === "en" && !h) return body.charAt(0).toUpperCase() + body.slice(1);
   return h + body;
 }
@@ -165,8 +175,14 @@ const factsForPrompt = (f: KeyFacts, lang: Lang) =>
     name: undefined,
     dscrMin: undefined,
     dscrAvg: undefined,
+    // The late start is told by code, word for word: a rephrased comparison of its amounts can be wrong
+    // even when each amount is right.
+    delayDue: undefined,
+    delayBuffer: undefined,
+    delayKeptForMaterial: undefined,
+    workingCapital: undefined,
     units: { one: f.units.one[lang], many: f.units.many[lang] },
-    risks: f.risks.map((r) => (lang === "hi" ? { text: r.textHi, fix: r.fixHi } : { text: r.textEn, fix: r.fixEn })),
+    risks: undefined,
     business: f.business[lang],
     verdict: VERDICT_WORDS[f.verdict][lang],
     scheme: lang === "hi" ? f.schemeHi : f.scheme,
@@ -185,7 +201,8 @@ const PLAIN_RULES =
 
 export async function explainVerdict(llm: LLMProvider, file: ProjectFileDoc, lang: Lang) {
   const f = keyFacts(file);
-  const body = verdictBody(f, lang);
+  const body = verdictBody(f, lang, false);
+  const risk = f.verdict === "READY" ? riskLine(f, lang) : "";
   const out = await generateChecked({
     llm,
     lang,
@@ -195,7 +212,7 @@ export async function explainVerdict(llm: LLMProvider, file: ProjectFileDoc, lan
       system:
         "You explain a loan-readiness result to a first-time woman founder in a small town. Write 2-4 short, simple sentences, " +
         "warm and direct. Use ONLY numbers present in the JSON, copied exactly, written in digits. Never calculate anything. " +
-        "If the JSON lists a risk, say it. " + PLAIN_RULES,
+        "Never compare two amounts yourself. " + (risk ? "Do not describe any risk: it is added after your text. " : "") + PLAIN_RULES,
       prompt: `Result JSON:\n${factsForPrompt(f, lang)}\n\nExample of the expected content (you may rephrase):\n${body}`,
       context: { template: body },
     },
@@ -203,7 +220,7 @@ export async function explainVerdict(llm: LLMProvider, file: ProjectFileDoc, lan
     fallback: () => body,
     accept: (t) => plainCheck(t, lang, file),
   });
-  return { ...out, text: withHello(f, lang, out.text) };
+  return { ...out, text: withHello(f, lang, `${out.text} ${risk}`.trim()) };
 }
 
 /** A draft must use plain words and must not write her name (in any script): code adds it as typed. */

@@ -48,15 +48,22 @@ export function para(doc: Doc, text: string, size = 10) {
   doc.moveDown(0.3);
 }
 
-/** Table; `widths` are fractions of the content width; columns from `rightFrom` are right-aligned. */
+/** Table; `widths` are fractions of the content width; columns from `rightFrom` are right-aligned. A row is as tall as its longest cell; the header is repeated after a page break. */
 export function table(doc: Doc, header: string[], rows: string[][], widths: number[], opts: { rightFrom?: number; size?: number; boldLast?: boolean } = {}) {
   const size = opts.size ?? 9.5;
   const W = contentWidth(doc);
   const x0 = doc.page.margins.left;
   const cols = widths.map((w) => w * W);
-  const rowH = size + 9;
+  const minRowH = size + 9;
   const draw = (cells: string[], bold: boolean, shade: boolean) => {
-    if (doc.y + rowH > doc.page.height - doc.page.margins.bottom) doc.addPage();
+    doc.font(bold ? FONT.bold : FONT.regular).fontSize(size);
+    const extra = Math.max(...cells.map((c, i) => doc.heightOfString(pdfText(c) || " ", { width: cols[i] - 6 }))) - doc.currentLineHeight(true);
+    const rowH = minRowH + Math.max(0, extra);
+    if (doc.y + rowH > doc.page.height - doc.page.margins.bottom) {
+      doc.addPage();
+      if (!shade) draw(header, true, true);
+      doc.font(bold ? FONT.bold : FONT.regular).fontSize(size);
+    }
     const y = doc.y;
     if (shade) doc.rect(x0, y - 2, W, rowH).fill("#f3e8ec").fillColor("#111");
     let x = x0;
@@ -65,7 +72,7 @@ export function table(doc: Doc, header: string[], rows: string[][], widths: numb
         .font(bold ? FONT.bold : FONT.regular)
         .fontSize(size)
         .fillColor("#111")
-        .text(pdfText(c), x + 3, y + 2, { width: cols[i] - 6, align: i >= (opts.rightFrom ?? 99) ? "right" : "left", lineBreak: false, ellipsis: true });
+        .text(pdfText(c), x + 3, y + 2, { width: cols[i] - 6, align: i >= (opts.rightFrom ?? 99) ? "right" : "left" });
       x += cols[i];
     });
     doc.x = x0;

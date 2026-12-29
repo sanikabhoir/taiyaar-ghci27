@@ -125,3 +125,22 @@ describe("C11: the verdict follows the language on screen, every time", () => {
     expect(hi.body.explanation).not.toMatch(/your plan|loan of/i);
   });
 });
+
+describe("a plan that loses money", () => {
+  const at = (over: Record<string, unknown>) => {
+    const base = file();
+    const input = ProjectInputSchema.parse({ ...base.input, ...over });
+    const result = evaluateProject(input, paramsFromConfig(), null);
+    return { ...base, input, result, verdict: result.verdict, plan: "full" as const };
+  };
+  it.each([["loses money", { expectedUnitsPerDay: 1 }], ["keeps less than the instalment", { expectedUnitsPerDay: 4, pricePerUnit: 170, monthlyHouseholdDrawings: 0 }]])("%s: never 'you keep ₹-…' or 'you can pay it'", (_name, over) => {
+    const f = at(over);
+    expect(f.verdict).not.toBe("READY");
+    for (const lang of ["hi", "en"] as const) {
+      const t = `${verdictTemplate(keyFacts(f), lang)} ${summaryTemplate(keyFacts(f), todo(f, lang), lang)}`;
+      expect(t).not.toMatch(/₹-|-₹/);
+      expect(t).not.toMatch(/you can pay it|भर सकती हैं/);
+      expect(t).not.toMatch(lang === "hi" ? HINDI_JARGON : ENGLISH_JARGON);
+    }
+  });
+});

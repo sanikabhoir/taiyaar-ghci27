@@ -42,7 +42,10 @@ export function keyFacts(file: ProjectFileDoc) {
     workingCapital: toRupees(p.workingCapitalP),
     /** Working capital as a share of the project cost; "high" = worth checking with the bank (limit in config). */
     workingCapitalPct: p.means.projectCostP > 0 ? Math.round((p.workingCapitalP / p.means.projectCostP) * 100) : 0,
-    workingCapitalHigh: p.workingCapitalP > p.means.projectCostP * getConfig().v<number>("operations_defaults.working_capital_review_share"),
+    workingCapitalHigh: p.workingCapitalLimit ? p.workingCapitalLimit.overP > 0 : p.workingCapitalP > p.means.projectCostP * getConfig().v<number>("operations_defaults.working_capital_review_share"),
+    /** PMEGP's own limit (percent of the project cost) and the rupees above it; null for Mudra, which has no such rule. */
+    workingCapitalMaxPct: p.workingCapitalLimit ? Math.round(p.workingCapitalLimit.maxShare * 100) : null,
+    workingCapitalOver: toRupees(p.workingCapitalLimit?.overP ?? 0),
     ownContribution: toRupees(p.means.ownContributionP),
     subsidy: toRupees(p.means.subsidyP),
     /** What the bank lends (project cost minus her share). EMI and DSCR are on this. */

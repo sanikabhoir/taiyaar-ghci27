@@ -18,10 +18,10 @@ const pct = (x: number) => `${round2(x * 100)}%`;
 export const DISCLAIMER = {
   en:
     "Prepared with Taiyaar (prototype). Figures are computed by the Taiyaar finance engine from the applicant's answers. " +
-    "Scheme parameters are planning values not yet verified against official guidelines; the bank and DIC make the final decision.",
+    "PMEGP rules were compared with the official guidelines of 7 December 2023; all other scheme values and assumptions are not yet verified. The bank and DIC make the final decision.",
   hi:
-    "तैयार (प्रोटोटाइप) से बनाई गई। सारे आँकड़े आवेदक के जवाबों से तैयार के हिसाब इंजन ने निकाले हैं। योजना के नियम अभी सरकारी " +
-    "दिशानिर्देशों से जाँचे नहीं गए हैं; आख़िरी फ़ैसला बैंक और DIC का होगा।",
+    "तैयार (प्रोटोटाइप) से बनाई गई। सारे आँकड़े आवेदक के जवाबों से तैयार के हिसाब इंजन ने निकाले हैं। PMEGP के नियम 7 दिसंबर 2023 के " +
+    "सरकारी दिशानिर्देशों से मिलाए गए हैं; बाक़ी मान और अनुमान अभी जाँचे नहीं गए। आख़िरी फ़ैसला बैंक और DIC का होगा।",
 } as const;
 
 export interface ReportOptions {
@@ -37,6 +37,8 @@ const KIND = {
   en: { machine: "machine", equipment: "equipment", furniture: "furniture", installation: "installation", other: "other" },
   hi: { machine: "मशीन", equipment: "उपकरण", furniture: "फ़र्नीचर", installation: "फ़िटिंग", other: "अन्य" },
 } as const;
+
+const monthsEn = (n: number) => `${n} ${n === 1 ? "month" : "months"}`;
 
 const L = {
   en: {
@@ -75,7 +77,7 @@ const L = {
     s2: "2. Cost of project",
     type: "Type",
     amount: "Amount (₹)",
-    workingCapital: (m: WcMonths) => `Working capital (raw material: ${m.rawMaterial} month(s); fixed costs: ${m.fixedCosts} month(s))`,
+    workingCapital: (m: WcMonths) => `Working capital (raw material: ${monthsEn(m.rawMaterial)}; fixed costs: ${monthsEn(m.fixedCosts)})`,
     totalProjectCost: "Total project cost",
     s3: "3. Means of finance",
     source: "Source",
@@ -125,7 +127,7 @@ const L = {
     delayRes: (due: string, buf: string, io: boolean) =>
       `Rent, utilities and ${io ? "interest-only loan payments (moratorium)" : "EMIs"} due in the delay: ${due}; working capital available (less one month of raw material): ${buf}; then ramp-up months`,
     bufOk: "Buffer covers the delay",
-    bufShort: (m: number) => `Buffer runs short in ${m} month(s)`,
+    bufShort: (month: number) => `Money runs short in month ${month}`,
     s9: "9. Assumptions and sources",
     assumption: "Assumption",
     sourceVerified: "Source (verified?)",
@@ -133,8 +135,8 @@ const L = {
     configSrc: "schemes.yaml (no)",
     assumptions: ["Interest rate", "Tenure", "Moratorium", "Working capital", "Depreciation (WDV)", "Own contribution", "Subsidy rate"],
     months: (n: number) => `${n} months`,
-    monthsOfCosts: (m: WcMonths) => `Raw material ${m.rawMaterial} month(s), fixed costs ${m.fixedCosts} month(s)`,
-    footer: (sample: boolean) => `${sample ? "SAMPLE DATA. " : ""}Taiyaar prototype - figures from the Taiyaar finance engine - scheme parameters unverified.`,
+    monthsOfCosts: (m: WcMonths) => `Raw material ${monthsEn(m.rawMaterial)}, fixed costs ${monthsEn(m.fixedCosts)}`,
+    footer: (sample: boolean) => `${sample ? "SAMPLE DATA. " : ""}Taiyaar prototype - figures from the Taiyaar finance engine - see the note on sources.`,
   },
   hi: {
     title: "परियोजना रिपोर्ट",
@@ -222,7 +224,7 @@ const L = {
     delayRes: (due: string, buf: string, io: boolean) =>
       `देरी में किराया, बिजली और ${io ? "सिर्फ़ ब्याज की किस्त" : "पूरी किस्तें"}: ${due}; कामकाजी पैसा (एक महीने के कच्चे माल को छोड़कर): ${buf}; फिर धीमी शुरुआत के महीने`,
     bufOk: "जमा रक़म से देरी निकल जाती है",
-    bufShort: (m: number) => `${m} महीने में जमा रक़म कम पड़ती है`,
+    bufShort: (month: number) => `महीने ${month} में पैसे कम पड़ते हैं`,
     s9: "9. अनुमान और उनके स्रोत",
     assumption: "अनुमान",
     sourceVerified: "स्रोत",
@@ -231,7 +233,7 @@ const L = {
     assumptions: ["ब्याज दर", "लोन की अवधि", "किस्त की छूट", "कार्यशील पूँजी", "मूल्य ह्रास", "आपका हिस्सा", "सरकारी सहायता की दर"],
     months: (n: number) => `${n} महीने`,
     monthsOfCosts: (m: WcMonths) => `कच्चा माल ${m.rawMaterial} महीना, पक्का ख़र्च ${m.fixedCosts} महीना`,
-    footer: (sample: boolean) => `${sample ? "नमूना डेटा। " : ""}तैयार प्रोटोटाइप: आँकड़े तैयार के हिसाब इंजन से; योजना के नियम अभी जाँचे नहीं गए।`,
+    footer: (sample: boolean) => `${sample ? "नमूना डेटा। " : ""}तैयार प्रोटोटाइप: आँकड़े तैयार के हिसाब इंजन से।`,
   },
 };
 
@@ -396,12 +398,18 @@ export async function projectReportPdf(file: ProjectFileDoc, opts: ReportOptions
       [t.salesLower(pct(ss.salesDrop)), t.salesRes(String(round1(ss.unitsPerDay)), rsP(ss.operatingProfitMonthlyP), rsP(ss.emiP))],
       ["", ss.coversEmi ? t.covered : t.short(rsP(ss.monthlyShortfallP), ratio(ss.dscrMin))],
       [t.delayed(sd.delayMonths), t.delayRes(rsP(sd.totalDueP), rsP(sd.bufferP), sd.interestOnly)],
-      ["", sd.canPay ? t.bufOk : t.bufShort(sd.shortfallMonths)],
+      ["", sd.canPay ? t.bufOk : t.bufShort(sd.months.findIndex((m) => m.cashP < 0) + 1)],
     ],
     [0.3, 0.7],
   );
 
   // 9. assumptions
+  // PMEGP's rates were compared with the official document: name it and the page (all rates of a table share one)
+  const ruleSource = (rate: string) => {
+    const at = input.scheme === "pmegp" ? cfg.checked(`pmegp.${rate}`) : null;
+    if (!at) return t.configSrc;
+    return lang === "hi" ? `PMEGP दिशानिर्देश, 7 दिसंबर 2023, पेज ${at.page}` : `PMEGP Guidelines, 7 December 2023, page ${at.page}`;
+  };
   heading(doc, t.s9);
   const a = t.assumptions;
   table(
@@ -413,8 +421,8 @@ export async function projectReportPdf(file: ProjectFileDoc, opts: ReportOptions
       [a[2], t.months(p.moratoriumMonths), t.src(cfg.source("loan_defaults.moratorium_months"))],
       [a[3], t.monthsOfCosts(wcMonths), t.src(cfg.source("operations_defaults.working_capital_months"))],
       [a[4], pct(cfg.v<number>("operations_defaults.depreciation_rate_wdv")), t.src(cfg.source("operations_defaults.depreciation_rate_wdv"))],
-      [a[5], pct(p.means.ownContributionRate), t.configSrc],
-      [a[6], pct(p.means.subsidyRate), t.configSrc],
+      [a[5], pct(p.means.ownContributionRate), ruleSource("own_contribution_rate.special")],
+      [a[6], pct(p.means.subsidyRate), ruleSource("margin_money_rate.special.rural")],
     ],
     [0.25, 0.2, 0.55],
     { size: 8 },

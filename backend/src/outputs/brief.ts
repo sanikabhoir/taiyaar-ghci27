@@ -4,12 +4,15 @@
  */
 import type { ProjectFileDoc } from "../db/repositories.js";
 import { MUDRA_CATEGORY_LABEL } from "../engine/eligibility.js";
-import { round1 } from "../engine/money.js";
+import { groupIndian, round1 } from "../engine/money.js";
 import type { Comparison } from "../quotation/types.js";
 import { buildChecklist, buildTodo } from "../services/checklist.js";
-import { BUSINESS_LABEL, chosenEvaluation, SCHEME_LABEL, SCHEME_LABEL_HI } from "./facts.js";
+import { schemeNotice } from "../services/schemeStatus.js";
+import { BUSINESS_LABEL, chosenEvaluation, keyFacts, SCHEME_LABEL, SCHEME_LABEL_HI } from "./facts.js";
 import { contentWidth, FONT, footers, newDoc, pdfText, sampleBanner, table, toBuffer } from "./pdf.js";
 import { DISCLAIMER, formatDate, type ReportOptions, rsP } from "./report.js";
+
+const rs = (rupees: number) => `₹${groupIndian(rupees)}`;
 
 export interface BriefExtras {
   quotation?: { comparison: Comparison; sample: boolean } | null;
@@ -26,6 +29,7 @@ const T = {
     readiness: "Readiness (Taiyaar engine)",
     verdict: {
       READY: "READY - plan passes all readiness checks",
+      READY_WITH_RISK: "READY, WITH ONE RISK - see the open points",
       READY_WITH_SMALLER_LOAN: "READY WITH A SMALLER LOAN - the full loan fails a check; a smaller plan passes",
       NOT_YET: "NOT YET - the plan does not pass the readiness checks",
     },
@@ -52,12 +56,16 @@ const T = {
     fix: "Fix",
     none: "- None. All readiness checks pass.",
     edp: (c: string) => `- EDP training required (${c} course) before disbursement.`,
+    edpOptional: "- EDP training is not compulsory for a project of this size, but the certificate may be asked for with the subsidy.",
+    wc: (max: number, over: string) => `- Working capital is ${over} above the PMEGP limit of ${max}% of the project cost; the bank may lower it.`,
+    closed: (date: string) => `- On ${date} the official PMEGP portal said new applications cannot be submitted for now. Check pmegp.msme.gov.in first.`,
+    planB: (loan: string, emi: string) => ` With a Mudra loan the same business needs ${loan} (EMI ${emi}, no subsidy).`,
     edpCourse: { short: "short", long: "long" },
     quotation: "Quotation check",
     notDone: "- Not done yet.",
     sampleQ: "[SAMPLE quotation] ",
     matches: "Matches the plan.",
-    issues: (n: number) => `${n} issue(s): `,
+    issues: (n: number) => `${n} ${n === 1 ? "issue" : "issues"}: `,
     rehearsal: "Bank rehearsal",
     reh: (a: number, t: number, c: number, d: number, r: number) => `- ${a}/${t} questions answered: ${c} clear, ${d} need more detail, ${r} risky.`,
     practise: "Practise:",
@@ -74,6 +82,7 @@ const T = {
     readiness: "तैयारी (तैयार का हिसाब इंजन)",
     verdict: {
       READY: "तैयार: योजना हर जाँच में सफल है",
+      READY_WITH_RISK: "तैयार, पर एक जोखिम है: नीचे खुले मुद्दे देखें",
       READY_WITH_SMALLER_LOAN: "छोटे लोन के साथ तैयार: पूरा लोन एक जाँच में विफल है; छोटी योजना सफल है",
       NOT_YET: "अभी नहीं: योजना तैयारी की जाँच में सफल नहीं है",
     },
@@ -100,12 +109,16 @@ const T = {
     fix: "उपाय",
     none: "- कोई नहीं। सारी जाँचें सफल हैं।",
     edp: (c: string) => `- लोन मिलने से पहले EDP प्रशिक्षण ज़रूरी (${c} कोर्स)।`,
+    edpOptional: "- इस आकार की परियोजना में EDP प्रशिक्षण अनिवार्य नहीं है, पर सब्सिडी के लिए प्रमाण पत्र माँगा जा सकता है।",
+    wc: (max: number, over: string) => `- चालू ख़र्च का पैसा PMEGP की सीमा (लागत का ${max}%) से ${over} ज़्यादा है; बैंक इसे कम कर सकता है।`,
+    closed: (date: string) => `- ${date} को PMEGP की सरकारी वेबसाइट पर लिखा था कि अभी नए आवेदन जमा नहीं हो सकते। पहले वेबसाइट या DIC से जाँच लें।`,
+    planB: (loan: string, emi: string) => ` मुद्रा लोन से इसी कारोबार के लिए ${loan} चाहिए (किस्त ${emi}, सरकारी सहायता नहीं)।`,
     edpCourse: { short: "छोटा", long: "लंबा" },
     quotation: "कोटेशन की जाँच",
     notDone: "- अभी नहीं की गई।",
     sampleQ: "[नमूना कोटेशन] ",
     matches: "योजना से मेल खाता है।",
-    issues: (n: number) => `${n} कमियाँ: `,
+    issues: (n: number) => `${n} ${n === 1 ? "कमी" : "कमियाँ"}: `,
     rehearsal: "बैंक की तैयारी",
     reh: (a: number, t: number, c: number, d: number, r: number) => `- ${a}/${t} सवालों के जवाब: ${c} साफ़, ${d} में और जानकारी चाहिए, ${r} जोखिम वाले।`,
     practise: "अभ्यास करें:",
@@ -136,8 +149,10 @@ export async function handoverBriefPdf(file: ProjectFileDoc, opts: ReportOptions
     9,
   );
   doc.moveDown(0.4);
-  const verdictColor = r.verdict === "READY" ? "#14532d" : r.verdict === "NOT_YET" ? "#991b1b" : "#7c2d12";
-  doc.font(FONT.bold).fontSize(11).fillColor(verdictColor).text(`${t.readiness}: ${t.verdict[r.verdict]}`, { width: W });
+  const risks = keyFacts(file).risks;
+  const verdict = r.verdict === "READY" && risks.length ? "READY_WITH_RISK" : r.verdict;
+  const verdictColor = verdict === "READY" ? "#14532d" : r.verdict === "NOT_YET" ? "#991b1b" : "#7c2d12";
+  doc.font(FONT.bold).fontSize(11).fillColor(verdictColor).text(`${t.readiness}: ${t.verdict[verdict]}`, { width: W });
   if (r.verdict === "READY_WITH_SMALLER_LOAN") small(t.smaller(rsP(r.full.plan.means.loanP), file.plan === "suggested", rsP(r.suggested?.plan.means.loanP ?? 0)), 9);
   doc.moveDown(0.3);
 
@@ -165,10 +180,14 @@ export async function handoverBriefPdf(file: ProjectFileDoc, opts: ReportOptions
   const points = [
     ...ev.eligibility.filter((c) => !c.passed).map((c) => (lang === "hi" ? c.messageHi : c.messageEn)),
     ...r.reasons.slice(0, 3).map((x) => (lang === "hi" ? `${x.textHi} ${t.fix}: ${x.fixHi}` : `${x.textEn} ${t.fix}: ${x.fixEn}`)),
+    ...(r.verdict === "READY" ? risks : []).map((x) => (lang === "hi" ? `${x.textHi} ${t.fix}: ${x.fixHi}` : `${x.textEn} ${t.fix}: ${x.fixEn}`)),
     ...r.benchmarkFlags.slice(0, 2).map((b) => (lang === "hi" ? b.messageHi : b.messageEn)),
   ];
   small(points.length ? points.map((x) => `- ${x}`).join("\n") : t.none);
-  if (r.edpTraining?.required) small(t.edp(t.edpCourse[r.edpTraining.course]));
+  if (r.edpTraining) small(r.edpTraining.required ? t.edp(t.edpCourse[r.edpTraining.course]) : t.edpOptional);
+  if (p.workingCapitalLimit?.overP) small(t.wc(Math.round(p.workingCapitalLimit.maxShare * 100), rsP(p.workingCapitalLimit.overP)));
+  const notice = schemeNotice(input);
+  if (notice) small(t.closed(formatDate(new Date(notice.checkedOn), lang)) + (notice.mudra ? t.planB(rs(notice.mudra.loan), rs(notice.mudra.emi)) : ""));
   doc.moveDown(0.4);
 
   small(t.quotation, 10, true);

@@ -18,13 +18,15 @@ import { audioSummary, estimateSeconds, explainVerdict, SUMMARY_WORDS, summaryBo
 import { allowedNumbers, chosenEvaluation, keyFacts } from "../../src/outputs/facts.js";
 import { projectReportPdf } from "../../src/outputs/report.js";
 import { buildTodo } from "../../src/services/checklist.js";
+import { schemeNotice } from "../../src/services/schemeStatus.js";
 import { parseWav } from "../../src/speech/wav.js";
 import { isPureLanguage } from "../../src/lib/lang.js";
 import { signUp } from "../helpers/auth.js";
 import { startTestDb, stopTestDb } from "../helpers/db.js";
 
 const GENERATED = new Date("2026-12-18T10:00:00Z");
-const DATE_NUMBERS = [18, 2026];
+/** The day of the PDF, and the date of the official guideline named in it. */
+const DATE_NUMBERS = [18, 2026, 7, 2023];
 
 function fileFor(personaId: string, plan: "full" | "suggested" = "full"): ProjectFileDoc {
   const persona = listPersonas().find((p) => p.id === personaId)!;
@@ -52,7 +54,10 @@ function pdfAllowed(file: ProjectFileDoc): number[] {
     .leaves()
     .map(([, l]) => l.value)
     .filter((v): v is number => typeof v === "number");
-  return buildAllowedSet([...engineNumbers(file.result), ...engineNumbers({ cfg: cfgNums }), ...cfgNums.map((n) => n * 100), ...numbersIn(file.result.reasons.map((r) => `${r.textEn} ${r.fixEn} ${r.textHi} ${r.fixHi}`).join(" ")), ...DATE_NUMBERS]);
+  // the brief also names the day the PMEGP portal was checked, and the same business as a Mudra loan (engine figures)
+  const notice = schemeNotice(file.input);
+  const noticeNums = notice ? [Number(notice.checkedOn.slice(8)), notice.mudra?.loan ?? 0, notice.mudra?.emi ?? 0] : [];
+  return buildAllowedSet([...noticeNums, ...engineNumbers(file.result), ...engineNumbers({ cfg: cfgNums }), ...cfgNums.map((n) => n * 100), ...numbersIn(file.result.reasons.map((r) => `${r.textEn} ${r.fixEn} ${r.textHi} ${r.fixHi}`).join(" ")), ...DATE_NUMBERS]);
 }
 
 const CASES = listPersonas().flatMap((p) => (p.expected_verdict === "READY_WITH_SMALLER_LOAN" ? [[p.id, "full"], [p.id, "suggested"]] : [[p.id, "full"]])) as Array<[string, "full" | "suggested"]>;
@@ -87,6 +92,53 @@ describe("PDF project report and handover brief", () => {
     expect(text).not.toContain("SAMPLE DATA");
     expect(text).not.toContain("¹");
     expect(validateNumbers(text, pdfAllowed(file)).offending).toEqual([]);
+  });
+
+  it.each(["en", "hi"] as const)("no two lines of a table are printed over each other (%s)", async (lang) => {
+    const file = fileFor("sunita");
+    for (const buf of [await projectReportPdf(file, { isSample: true, generatedAt: GENERATED, lang }), await handoverBriefPdf(file, { isSample: true, generatedAt: GENERATED, lang })]) {
+      const doc = await getDocumentProxy(new Uint8Array(buf));
+      for (let n = 1; n <= doc.numPages; n++) {
+        const items = ((await (await doc.getPage(n)).getTextContent()).items as Array<{ str: string; transform: number[]; width: number }>).filter((i) => i.str.trim());
+        const baselines = [...new Set(items.map((i) => Math.round(i.transform[5] * 10) / 10))].sort((a, b) => b - a);
+        const near = (y: number) => items.filter((i) => Math.abs(i.transform[5] - y) < 0.1);
+        for (let i = 1; i < baselines.length; i++) {
+          const gap = baselines[i - 1] - baselines[i];
+          if (gap >= 8 || gap < 1) continue;
+          const clash = near(baselines[i - 1]).some((a) => near(baselines[i]).some((b) => a.transform[4] < b.transform[4] + b.width && b.transform[4] < a.transform[4] + a.width));
+          expect(clash, `page ${n}: "${near(baselines[i]).map((x) => x.str).join(" ")}"`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("the risk is told by code, word for word, whatever the AI writes", async () => {
+    const file = fileFor("sunita");
+    overrideMock("verdict.explain", () => `Your plan is ready and you can pay the instalment of ₹${groupIndian(keyFacts(file).emi)}.`);
+    try {
+      const out = await explainVerdict(await getLLM(), file, "en");
+      expect(out.usedFallback).toBe(false);
+      expect(out.text).toMatch(/^Sunita, your plan is ready/);
+      expect(out.text).toContain(`The risk: ${keyFacts(file).risks[0].textEn.replace(/^If/, "if")}`);
+    } finally {
+      overrideMock("verdict.explain", null);
+    }
+  });
+
+  it("the report names the same short month as the dashboard", async () => {
+    const file = fileFor("sunita");
+    const month = keyFacts(file).risks[0].textEn.match(/runs short in month (\d+)/)![1];
+    const text = (await pdfPages(await projectReportPdf(file, { isSample: true, generatedAt: GENERATED, lang: "en" }))).join(" ");
+    expect(text).toContain(`Money runs short in month ${month}`);
+  });
+
+  it("a plan that is ready with one risk says so in the brief, like the dashboard", async () => {
+    const file = fileFor("sunita");
+    expect(keyFacts(file).risks.length).toBeGreaterThan(0);
+    const text = (await pdfPages(await handoverBriefPdf(file, { isSample: true, generatedAt: GENERATED, lang: "en" }))).join(" ");
+    expect(text).toContain("READY, WITH ONE RISK");
+    expect(text).not.toContain("passes all readiness checks");
+    expect(text).not.toContain("All readiness checks pass");
   });
 
   it("the brief carries quotation and rehearsal status when present", async () => {
@@ -258,7 +310,7 @@ describe("project + outputs API", () => {
     expect(wav.headers["content-type"]).toContain("audio/wav");
     expect(parseWav(wav.body as Buffer).sampleRate).toBeGreaterThan(0);
     const todo = await request(app).get(`/api/outputs/${fid}/todo`).set(h);
-    expect(todo.body.todo.map((t: { id: string }) => t.id)).toEqual(["udyam", "quotations", "pmegp_apply", "edp"]);
+    expect(todo.body.todo.map((t: { id: string }) => t.id)).toEqual(["quotations", "pmegp_apply", "edp", "udyam"]);
     expect(todo.body.todo[0].whereHi).toBeTruthy();
     expect(todo.body.todo[0].sayHi).toBeTruthy();
     expect(todo.body.todo[0].carry.length).toBeGreaterThan(0);
