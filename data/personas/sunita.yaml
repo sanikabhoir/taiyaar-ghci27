@@ -1,0 +1,50 @@
+# SAMPLE DATA: fictional persona for tests and the demo. Not a real person.
+id: sunita
+name: Sunita
+summary: "Namkeen unit, urban, OBC woman, PMEGP. Realistic numbers."
+expected_verdict: READY
+project:
+  scheme: pmegp
+  businessType: snacks
+  sector: manufacturing
+  activity: namkeen making
+  area: urban
+  age: 38
+  gender: female
+  socialCategory: obc
+  capexItems:
+    - {name: "Fryer ya kadhai aur bhatti", amount: 85000, kind: machine}
+    - {name: "Packing machine", amount: 45000, kind: machine}
+    - {name: "Bartan, taraazu aur dabbe", amount: 30000, kind: equipment}
+  pricePerUnit: 30
+  rawMaterialPerUnit: 17
+  expectedUnitsPerDay: 300
+  dailyCapacity: 500
+  monthlyRent: 6000
+  monthlyWages: 24000
+  monthlyUtilities: 4000
+  monthlyOtherFixed: 2000
+  monthlyHouseholdDrawings: 12000
+script:  # scripted answers in Hindi (Roman script); read-backs are answered "haan"
+  - {field: name, answer: "Sunita"}
+  - {field: business_type, answer: "namkeen banane ka kaam"}
+  - {field: area, answer: "shahar mein"}
+  - {field: is_woman, answer: "haan"}
+  - {field: age, answer: "38 saal"}
+  - {field: social_category, answer: "OBC"}
+  - {field: education, answer: "barahvi paas"}
+  - {field: location, answer: "Indira Nagar"}
+  - {field: capex.fryer, answer: "fryer aur bhatti pachasi hazaar"}
+  - {field: capex.packing_machine, answer: "packing machine paintalis hazaar"}
+  - {field: capex.utensils, answer: "bartan aur taraazu tees hazaar"}
+  - {field: capex_extra, answer: "nahi"}
+  - {field: price_per_unit, answer: "ek packet tees rupaye"}
+  - {field: raw_material_per_unit, answer: "satrah rupaye ka maal lagta hai"}
+  - {field: daily_capacity, answer: "roz paanch sau packet bana sakte hain"}
+  - {field: expected_units_per_day, answer: "roz teen sau packet"}
+  - {field: monthly_rent, answer: "chhe hazaar"}
+  - {field: monthly_wages, answer: "chaubis hazaar"}
+  - {field: monthly_utilities, answer: "chaar hazaar"}
+  - {field: monthly_other_fixed, answer: "do hazaar"}
+  - {field: monthly_household_drawings, answer: "barah hazaar"}
+  - {field: existing_loans, answer: "nahi"}

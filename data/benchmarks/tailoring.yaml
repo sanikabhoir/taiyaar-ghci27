@@ -1,0 +1,17 @@
+business_type: tailoring
+verified: false
+source: "Team planning estimate for a small-town tailoring unit; not verified market data"
+# One unit of work, singular and plural, in both languages (used in every label, chart and message).
+unit_label: {en: "garment", hi: "कपड़ा"}
+unit_plural: {en: "garments", hi: "कपड़े"}
+sector: manufacturing
+price_per_unit: {min: 100, max: 600}
+raw_material_per_unit: {min: 10, max: 120}
+daily_capacity: {min: 8, max: 120}
+expected_units_per_day: {min: 5, max: 60}
+monthly_rent: {min: 0, max: 12000}
+# aliases: other words she may use for the item in the chat (Hindi, romanised Hindi, English).
+standard_capex_items:
+  - {id: silai_machine, en: "Sewing machines", hi: "सिलाई मशीन", kind: machine, aliases: [sewing machine, sewing, silai machine, silai ki machine, silai, stitching machine, सिलाई मशीन, सिलाई की मशीन, सिलाई]}
+  - {id: overlock_machine, en: "Overlock machine", hi: "ओवरलॉक मशीन", kind: machine, aliases: [overlock machine, overlock, interlock, ओवरलॉक मशीन, ओवरलॉक, इंटरलॉक]}
+  - {id: furniture, en: "Cutting table and furniture", hi: "कटिंग टेबल और फ़र्नीचर", kind: furniture, aliases: [cutting table, table, furniture, कटिंग टेबल, टेबल, मेज़, फ़र्नीचर]}

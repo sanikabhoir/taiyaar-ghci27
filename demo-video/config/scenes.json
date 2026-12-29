@@ -1,0 +1,25 @@
+{
+  "_note": "seconds = length of each scene in the final video. order = order. Change, then: node scripts/record.mjs <id> ; node scripts/build.mjs",
+  "fps": 30, "crossfade": 0.5, "zoom": 1.5, "typeMs": 55, "crf": 20, "preset": "veryfast",
+  "problem": {
+    "beat": 9.5,
+    "main": {"in": 5, "label": "PMEGP applications|sanctioned", "src": "Sources: SIDBI, 2025 (credit gap) · Lok Sabha replies (Mudra NPAs as a share of outstanding amount, March 2025)"},
+    "alt":  {"in": 3, "label": "PMEGP applications|sanctioned by banks", "src": "Sources: SIDBI, 2025 · Lok Sabha Q.177, July 2026 (PMEGP, FY 2025-26) · Parliament reply, Aug 2025 (Mudra, share of outstanding amount)"}
+  },
+  "architectureBeat": 13,
+  "scenes": [
+    {"id": "01-intro", "name": "Intro", "seconds": 12},
+    {"id": "02-problem", "name": "Problem", "seconds": 23},
+    {"id": "03-signup", "name": "Sign up + language", "seconds": 15},
+    {"id": "04-register", "name": "Register by chat", "seconds": 48},
+    {"id": "05-dashboard", "name": "Dashboard", "seconds": 15},
+    {"id": "06-business", "name": "Know your business", "seconds": 40},
+    {"id": "07-schemes", "name": "Schemes", "seconds": 35},
+    {"id": "08-interview", "name": "Interview practice", "seconds": 30},
+    {"id": "09-growth", "name": "Growth", "seconds": 30},
+    {"id": "10-hindi", "name": "Hindi mode", "seconds": 15},
+    {"id": "11-voice", "name": "Voice", "seconds": 11},
+    {"id": "12-architecture", "name": "Architecture", "seconds": 20},
+    {"id": "13-outro", "name": "Outro", "seconds": 10}
+  ]
+}

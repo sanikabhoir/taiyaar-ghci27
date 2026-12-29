@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+backend/output/
+backend/.mongo-data/
+backend/.cache/
+test-results/
+playwright-report/
+.DS_Store
+*.log
+# demo video: the recording scripts are kept, the large rendered files are not
+demo-video/out/

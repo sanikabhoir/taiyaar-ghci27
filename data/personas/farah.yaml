@@ -1,0 +1,50 @@
+# SAMPLE DATA: fictional persona for tests and the demo. Not a real person.
+id: farah
+name: Farah
+summary: "Beauty parlour, urban, minority woman, PMEGP. Expects 45 customers a day with 2 chairs: far above benchmark and capacity."
+expected_verdict: NOT_YET
+project:
+  scheme: pmegp
+  businessType: beauty_parlour
+  sector: service
+  activity: beauty parlour
+  area: urban
+  age: 29
+  gender: female
+  socialCategory: minority
+  capexItems:
+    - {name: "Parlour chair aur sheesha", amount: 90000, kind: furniture}
+    - {name: "Steamer, dryer aur auzaar", amount: 110000, kind: equipment}
+    - {name: "Andar ki sajavat aur bijli fitting", amount: 150000, kind: installation}
+  pricePerUnit: 350
+  rawMaterialPerUnit: 90
+  expectedUnitsPerDay: 45
+  dailyCapacity: 10
+  monthlyRent: 18000
+  monthlyWages: 30000
+  monthlyUtilities: 5000
+  monthlyOtherFixed: 3000
+  monthlyHouseholdDrawings: 10000
+script:  # scripted answers in Hindi (Roman script); read-backs are answered "haan"
+  - {field: name, answer: "Farah"}
+  - {field: business_type, answer: "beauty parlour kholna hai"}
+  - {field: area, answer: "shahar"}
+  - {field: is_woman, answer: "haan"}
+  - {field: age, answer: "untis"}
+  - {field: social_category, answer: "minority"}
+  - {field: education, answer: "graduate"}
+  - {field: location, answer: "Civil Lines"}
+  - {field: capex.chairs, answer: "do chair aur sheesha, nabbe hazaar"}
+  - {field: capex.equipment, answer: "ek lakh das hazaar"}
+  - {field: capex.interior, answer: "dedh lakh"}
+  - {field: capex_extra, answer: "nahi"}
+  - {field: price_per_unit, answer: "saadhe teen sau rupaye"}
+  - {field: raw_material_per_unit, answer: "nabbe rupaye"}
+  - {field: daily_capacity, answer: "do chair se roz das grahak"}
+  - {field: expected_units_per_day, answer: "roz paintalis grahak aayenge"}
+  - {field: monthly_rent, answer: "atharah hazaar"}
+  - {field: monthly_wages, answer: "tees hazaar"}
+  - {field: monthly_utilities, answer: "paanch hazaar"}
+  - {field: monthly_other_fixed, answer: "teen hazaar"}
+  - {field: monthly_household_drawings, answer: "das hazaar"}
+  - {field: existing_loans, answer: "nahi"}

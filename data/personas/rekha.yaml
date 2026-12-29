@@ -1,0 +1,50 @@
+# SAMPLE DATA: fictional persona for tests and the demo. Not a real person.
+id: rekha
+name: Rekha
+summary: "Papad unit, rural, SC, age 17: fails hard eligibility (minimum age)."
+expected_verdict: NOT_YET
+project:
+  scheme: pmegp
+  businessType: snacks
+  sector: manufacturing
+  activity: papad making
+  area: rural
+  age: 17
+  gender: female
+  socialCategory: sc
+  capexItems:
+    - {name: "Fryer ya kadhai aur bhatti", amount: 60000, kind: machine}
+    - {name: "Packing machine", amount: 40000, kind: machine}
+    - {name: "Bartan, taraazu aur dabbe", amount: 20000, kind: equipment}
+  pricePerUnit: 25
+  rawMaterialPerUnit: 12
+  expectedUnitsPerDay: 250
+  dailyCapacity: 400
+  monthlyRent: 2000
+  monthlyWages: 12000
+  monthlyUtilities: 1500
+  monthlyOtherFixed: 1000
+  monthlyHouseholdDrawings: 8000
+script:  # scripted answers in Hindi (Roman script); read-backs are answered "haan"
+  - {field: name, answer: "Rekha"}
+  - {field: business_type, answer: "papad banana"}
+  - {field: area, answer: "gaon"}
+  - {field: is_woman, answer: "haan"}
+  - {field: age, answer: "satrah saal"}
+  - {field: social_category, answer: "SC"}
+  - {field: education, answer: "dasvi mein padh rahi hoon"}
+  - {field: location, answer: "Kheda gaon"}
+  - {field: capex.fryer, answer: "saath hazaar"}
+  - {field: capex.packing_machine, answer: "chalis hazaar"}
+  - {field: capex.utensils, answer: "bees hazaar"}
+  - {field: capex_extra, answer: "nahi"}
+  - {field: price_per_unit, answer: "pachchis rupaye"}
+  - {field: raw_material_per_unit, answer: "barah rupaye"}
+  - {field: daily_capacity, answer: "chaar sau packet"}
+  - {field: expected_units_per_day, answer: "dhai sau packet"}
+  - {field: monthly_rent, answer: "do hazaar"}
+  - {field: monthly_wages, answer: "barah hazaar"}
+  - {field: monthly_utilities, answer: "dedh hazaar"}
+  - {field: monthly_other_fixed, answer: "ek hazaar"}
+  - {field: monthly_household_drawings, answer: "aath hazaar"}
+  - {field: existing_loans, answer: "nahi"}

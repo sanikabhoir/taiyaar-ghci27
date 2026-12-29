@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Architecture</title><link rel="stylesheet" href="base.css">
+<style>.f{position:absolute;inset:0}#a.leave{animation:out .6s forwards}h2{position:absolute;top:56px;width:100%;text-align:center;font-size:66px;color:var(--m);font-weight:800}
+.box{position:absolute;border-radius:30px;background:#fff;border:4px solid var(--m);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:29px;box-shadow:0 12px 30px #7a164018;line-height:1.3}
+.box b{font-family:"Baloo 2";font-size:44px;color:var(--m);line-height:1.1}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;padding:0 30px;margin-top:22px}.mods span{background:var(--c);border:2px solid var(--g);border-radius:16px;padding:15px 6px;font-size:29px;font-weight:500}
+svg.l{position:absolute;inset:0}svg.l path{fill:none;stroke:var(--g);stroke-width:7;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
+.d{fill:var(--m)}
+#b{opacity:0;background:var(--m);display:flex;flex-direction:column;align-items:center;justify-content:center}#b.show{opacity:1;animation:in .5s both}
+#b h1{font-size:190px;line-height:1.15;font-weight:800;color:#fff}#b h1.k{color:var(--g)}</style>
+<body><div class="f" id="a"><div class="band t"></div><div class="band bt"></div><h2 class="up">How Taiyaar works</h2>
+<svg class="l" viewBox="0 0 1920 1080" id="L"></svg>
+<div class="box up" style="left:60px;top:470px;width:250px;height:210px;animation-delay:.5s;background:var(--g)"><svg viewBox="0 0 48 48" width="80" height="80" fill="none" stroke="#7A1640" stroke-width="3.4" stroke-linecap="round"><circle cx="24" cy="15" r="8"/><path d="M8 42c1-10 8-14 16-14s15 4 16 14"/></svg><b>Founder</b></div>
+<div class="box up" style="left:410px;top:470px;width:270px;height:210px;animation-delay:1.6s"><b>React app</b>Hindi or English<br>voice or typing</div>
+<div class="box up" style="left:780px;top:215px;width:620px;height:720px;animation-delay:2.7s"><b>Express API</b><div class="mods" id="m"></div></div>
+<div class="box up" style="left:1510px;top:235px;width:350px;height:180px;animation-delay:6.6s"><b>Groq LLM</b>words and answers</div>
+<div class="box up" style="left:1510px;top:485px;width:350px;height:180px;animation-delay:7.3s"><b>Sarvam AI</b>speech in and out</div>
+<div class="box up" style="left:1510px;top:735px;width:350px;height:180px;animation-delay:8s"><b>MongoDB Atlas</b>saved data</div></div>
+<div class="f" id="b"><h1 class="t1">AI talks.</h1><h1 class="k t2">Code counts.</h1></div>
+<script>
+m.innerHTML=['Interview','Finance engine','Scheme search','Quotation check','Bank practice','Check-ins','PDF reports','Rate limits'].map((x,i)=>`<span style="animation:pop .5s ${3.3+i*.35}s both">${x}</span>`).join('');
+const P=[['M318 575H402',1.2],['M688 575H772',2.3],['M1408 575C1460 575 1450 325 1502 325',6.3],['M1408 575H1502',7],['M1408 575C1460 575 1450 825 1502 825',7.7]];
+L.innerHTML=P.map(([d,t])=>`<path pathLength="1" d="${d}" style="animation:draw .6s ${t}s forwards"/>`).join('')+P.map(([d,t])=>`<circle class="d" r="9" opacity="0"><set attributeName="opacity" to="1" begin="${t+1}s"/><animateMotion dur="1.8s" begin="${t+1}s" repeatCount="indefinite" path="${d}"/></circle>`).join('');
+L.pauseAnimations();
+window.start=()=>{L.setCurrentTime(0);L.unpauseAnimations();const T=+(new URLSearchParams(location.search).get('beat')||13)*1000;setTimeout(()=>{a.classList.add('leave');b.classList.add('show');[...b.children].forEach((e,i)=>{e.style.animation=`up .8s ${.4+i*1.1}s both`})},T)};
+</script></body></html>

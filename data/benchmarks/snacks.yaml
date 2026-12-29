@@ -1,0 +1,17 @@
+business_type: snacks
+verified: false
+source: "Team planning estimate for a small namkeen/papad unit; not verified market data"
+# One unit of work, singular and plural, in both languages (used in every label, chart and message).
+unit_label: {en: "packet", hi: "पैकेट"}
+unit_plural: {en: "packets", hi: "पैकेट"}
+sector: manufacturing
+price_per_unit: {min: 15, max: 80}
+raw_material_per_unit: {min: 5, max: 45}
+daily_capacity: {min: 100, max: 2000}
+expected_units_per_day: {min: 50, max: 1200}
+monthly_rent: {min: 0, max: 15000}
+# aliases: other words she may use for the item in the chat (Hindi, romanised Hindi, English).
+standard_capex_items:
+  - {id: fryer, en: "Fryer / wok and burner", hi: "फ्रायर या कड़ाही और भट्ठी", kind: machine, aliases: [fryer, wok, burner, stove, kadhai, kadai, karahi, bhatti, bhatthi, chulha, फ्रायर, कड़ाही, कढ़ाई, भट्ठी, भट्टी, चूल्हा, बर्नर]}
+  - {id: packing_machine, en: "Packing (sealing) machine", hi: "पैकिंग मशीन", kind: machine, aliases: [packing machine, packing, sealing machine, sealing, sealer, पैकिंग मशीन, पैकिंग, सीलिंग मशीन, सीलर]}
+  - {id: utensils, en: "Utensils, weighing scale and storage", hi: "बर्तन, तराज़ू और डिब्बे", kind: equipment, aliases: [utensil, weighing scale, storage, bartan, tarazu, dabbe, बर्तन, तराज़ू, डिब्बे]}

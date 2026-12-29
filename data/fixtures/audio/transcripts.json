@@ -1,0 +1,22 @@
+[
+  {
+    "file": "meena_name.wav",
+    "text": "Mera naam Meena hai",
+    "lang": "hi"
+  },
+  {
+    "file": "meena_business.wav",
+    "text": "Main silai ka kaam karna chahti hoon, ladies tailoring",
+    "lang": "hi"
+  },
+  {
+    "file": "meena_rent.wav",
+    "text": "teen hazaar kiraya",
+    "lang": "hi"
+  },
+  {
+    "file": "haan.wav",
+    "text": "haan",
+    "lang": "hi"
+  }
+]

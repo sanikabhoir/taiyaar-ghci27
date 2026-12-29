@@ -1,0 +1,17 @@
+business_type: beauty_parlour
+verified: false
+source: "Team planning estimate for a 1-3 chair beauty parlour; not verified market data"
+# One unit of work, singular and plural, in both languages (used in every label, chart and message).
+unit_label: {en: "customer", hi: "ग्राहक"}
+unit_plural: {en: "customers", hi: "ग्राहक"}
+sector: service
+price_per_unit: {min: 100, max: 800}
+raw_material_per_unit: {min: 20, max: 200}
+daily_capacity: {min: 4, max: 30}
+expected_units_per_day: {min: 3, max: 20}
+monthly_rent: {min: 1000, max: 20000}
+# aliases: other words she may use for the item in the chat (Hindi, romanised Hindi, English).
+standard_capex_items:
+  - {id: chairs, en: "Parlour chairs and mirrors", hi: "पार्लर की कुर्सी और शीशा", kind: furniture, aliases: [parlour chair, chair, mirror, kursi, sheesha, कुर्सी, शीशा]}
+  - {id: equipment, en: "Facial steamer, dryer and tools", hi: "स्टीमर, ड्रायर और औज़ार", kind: equipment, aliases: [facial steamer, steamer, dryer, tools, स्टीमर, ड्रायर, औज़ार]}
+  - {id: interior, en: "Interior and electrical fitting", hi: "अंदर की सजावट और बिजली की फ़िटिंग", kind: installation, aliases: [interior, electrical fitting, wiring, sajawat, सजावट, फ़िटिंग]}

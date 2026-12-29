@@ -1,0 +1,61 @@
+# SAMPLE DATA: fictional persona for tests and the demo. Not a real person.
+id: meena
+name: Meena
+summary: "Tailoring unit, rural, woman (special category), PMEGP. Wants a large embroidery machine; loan too large."
+expected_verdict: READY_WITH_SMALLER_LOAN
+project:
+  scheme: pmegp
+  businessType: tailoring
+  sector: manufacturing
+  activity: tailoring unit
+  area: rural
+  age: 34
+  gender: female
+  socialCategory: general
+  capexItems:
+    - {name: "Silai machine", amount: 180000, kind: machine}
+    - {name: "Overlock machine", amount: 44000, kind: machine}
+    - {name: "Cutting table aur furniture", amount: 40000, kind: furniture}
+    - {name: "Embroidery machine", amount: 250000, kind: machine}
+  pricePerUnit: 200
+  rawMaterialPerUnit: 40
+  expectedUnitsPerDay: 14
+  dailyCapacity: 90
+  monthlyRent: 3000
+  monthlyWages: 16000
+  monthlyUtilities: 2000
+  monthlyOtherFixed: 1000
+  monthlyHouseholdDrawings: 12000  # 12,000 (not 15,000) since the loan is cost minus own share: she stays the smaller-loan example
+script:  # scripted answers in Hindi (Roman script); read-backs are answered "haan"
+  - {field: name, answer: "Mera naam Meena hai"}
+  - {field: business_type, answer: "Main silai ka kaam karna chahti hoon, ladies tailoring"}
+  - {field: area, answer: "Gaon mein"}
+  - {field: is_woman, answer: "haan ji"}
+  - {field: age, answer: "chautis saal"}
+  - {field: social_category, answer: "general"}
+  - {field: education, answer: "dasvi paas"}
+  - {field: location, answer: "Ramnagar gaon"}
+  - {field: capex.silai_machine, answer: "das machine, kul ek lakh assi hazaar"}
+  - {field: capex.overlock_machine, answer: "do overlock, chavalis hazaar"}
+  - {field: capex.furniture, answer: "chalis hazaar"}
+  - {field: capex_extra, answer: "ek embroidery machine bhi chahiye, dhai lakh ki"}
+  - {field: capex_extra, answer: "nahi, bas itna hi"}
+  - {field: price_per_unit, answer: "ek suit ki silai do sau rupaye"}
+  - {field: raw_material_per_unit, answer: "dhaage aur astar mein chalis rupaye lagte hain"}
+  - {field: daily_capacity, answer: "sab machine milake roz nabbe piece"}
+  - {field: expected_units_per_day, answer: "shuru mein roz chaudah piece"}
+  - {field: monthly_rent, answer: "teen hazaar kiraya"}
+  - {field: monthly_wages, answer: "do karigar, solah hazaar mahina"}
+  - {field: monthly_utilities, answer: "bijli do hazaar"}
+  - {field: monthly_other_fixed, answer: "ek hazaar"}
+  - {field: monthly_household_drawings, answer: "barah hazaar"}
+  - {field: existing_loans, answer: "nahi"}
+rehearsal_answers:  # SAMPLE answers for the demo (one is deliberately risky)
+  - "Main ladies suit aur blouse silungi. Mohalle ki auraton aur do boutique se order milenge."
+  - "Mujhe teen lakh chalis hazaar ka loan chahiye, silai machine, overlock machine aur cutting table ke liye."
+  - "Main apni bachat se das pratishat lagaungi, jo SHG mein jama hai."
+  - "Roz chaudah kapde silungi. Abhi bhi mohalle se order aate hain, pichhle saal se kaam kar rahi hoon."
+  - "Kisht subsidy se bhar denge, baad mein dekhenge."
+  - "Har mahine kamai mein se thodi bachat alag rakhungi, aur SHG se bhi madad mil sakti hai."
+  - "Mujhe silai ka paanch saal ka anubhav hai, ek boutique mein kaam kiya hai."
+  - "Nahi, koi loan nahi chal raha."

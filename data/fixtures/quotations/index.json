@@ -1,0 +1,92 @@
+{
+  "4512618876712e03316b4e32d579641818a469dd62719732a75db89cb851f760": {
+    "readable": true,
+    "vendorName": "Namoona Silai Machine Bhandar",
+    "date": "02-12-2026",
+    "lines": [
+      {
+        "name": "Silai machine (sewing machine), industrial",
+        "quantity": 10,
+        "unitPrice": 18000,
+        "amount": 180000
+      },
+      {
+        "name": "Overlock machine",
+        "quantity": 2,
+        "unitPrice": 22000,
+        "amount": 44000
+      },
+      {
+        "name": "Cutting table and furniture",
+        "quantity": 1,
+        "unitPrice": 40000,
+        "amount": 40000
+      },
+      {
+        "name": "Computerised embroidery machine",
+        "quantity": 1,
+        "unitPrice": 250000,
+        "amount": 250000
+      }
+    ],
+    "printedTotal": 514000
+  },
+  "a33b4f8d2cb00b992f15a8c67e5b511c8ee31dfa3b9f55c1a53845d1d07b2466": {
+    "readable": true,
+    "vendorName": "Udaharan Traders",
+    "date": "03-12-2026",
+    "lines": [
+      {
+        "name": "Silai machine (sewing machine), industrial",
+        "quantity": 10,
+        "unitPrice": 18000,
+        "amount": 180000
+      },
+      {
+        "name": "Overlock machine",
+        "quantity": 2,
+        "unitPrice": 22000,
+        "amount": 44000
+      },
+      {
+        "name": "Cutting table and furniture",
+        "quantity": 1,
+        "unitPrice": 40000,
+        "amount": 40000
+      }
+    ],
+    "printedTotal": 264000
+  },
+  "dc41bd8ed74dfcd62b069d00dc087fd23760dd9565eb7342e7f3493db2ce7518": {
+    "readable": true,
+    "vendorName": "Kalpit Machinery Mart",
+    "date": "04-12-2026",
+    "lines": [
+      {
+        "name": "Silai machine (sewing machine), industrial",
+        "quantity": 10,
+        "unitPrice": 19800,
+        "amount": 198000
+      },
+      {
+        "name": "Overlock machine",
+        "quantity": 2,
+        "unitPrice": 22000,
+        "amount": 44000
+      },
+      {
+        "name": "Cutting table and furniture",
+        "quantity": 1,
+        "unitPrice": 40000,
+        "amount": 40000
+      },
+      {
+        "name": "Computerised embroidery machine",
+        "quantity": 1,
+        "unitPrice": 250000,
+        "amount": 250000
+      }
+    ],
+    "printedTotal": 540000
+  }
+}

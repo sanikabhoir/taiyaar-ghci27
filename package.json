@@ -1,0 +1,31 @@
+{
+  "name": "taiyaar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Taiyaar: voice-first loan-readiness co-founder (GHCI 27 Round 2 prototype)",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "e2e": "playwright test",
+    "seed": "npm run seed -w backend",
+    "lint": "npm run lint -w backend && npm run lint -w frontend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "build": "npm run build -w frontend && npm run build -w backend",
+    "check": "npm run lint && npm run typecheck && npm run test:coverage -w backend && npm run test -w frontend && npm run build",
+    "a11y": "node scripts/a11y.mjs",
+    "start": "NODE_ENV=production node --max-old-space-size=384 backend/dist/server.js",
+    "share": "bash scripts/share.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.2.5",
+    "lighthouse": "^12.8.2"
+  }
+}

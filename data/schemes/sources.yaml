@@ -1,0 +1,28 @@
+# Scheme documents that `npm run seed` ingests. Put the files in this folder.
+# official: true only for files downloaded from the official website named in `url`.
+documents:
+  - file: mudra_faq.html
+    id: mudra_faq
+    title: "PMMY / Mudra FAQ (mudra.org.in)"
+    title_hi: "प्रधानमंत्री मुद्रा योजना: सामान्य जिज्ञासाएँ (मुद्रा की सरकारी वेबसाइट)"
+    url: "https://www.mudra.org.in/faq"
+    official: true
+    downloaded: "2026-12-17"
+  - file: pmegp_guidelines.pdf
+    id: pmegp_guidelines
+    title: "PMEGP Guidelines (KVIC)"
+    title_hi: "PMEGP दिशानिर्देश (KVIC)"
+    url: "https://www.kviconline.gov.in/pmegp/"
+    official: true
+  - file: pmegp_faq.pdf
+    id: pmegp_faq
+    title: "PMEGP FAQ (KVIC)"
+    title_hi: "PMEGP सामान्य प्रश्न (KVIC)"
+    url: "https://www.kviconline.gov.in/pmegp/"
+    official: true
+  - file: fssai_registration_guidance.pdf
+    id: fssai_registration
+    title: "FSSAI FoSCoS registration guidance"
+    title_hi: "FSSAI पंजीकरण मार्गदर्शन"
+    url: "https://foscos.fssai.gov.in/"
+    official: true

@@ -1,0 +1,50 @@
+# SAMPLE DATA: fictional persona for tests and the demo. Not a real person.
+id: lata
+name: Lata
+summary: "Tailoring, urban, general category woman, wants a Mudra Kishore loan."
+expected_verdict: READY
+project:
+  scheme: mudra
+  businessType: tailoring
+  sector: manufacturing
+  activity: tailoring and blouse stitching
+  area: urban
+  age: 41
+  gender: female
+  socialCategory: general
+  capexItems:
+    - {name: "Silai machine", amount: 54000, kind: machine}
+    - {name: "Overlock machine", amount: 22000, kind: machine}
+    - {name: "Cutting table aur furniture", amount: 20000, kind: furniture}
+  pricePerUnit: 200
+  rawMaterialPerUnit: 40
+  expectedUnitsPerDay: 10
+  dailyCapacity: 24
+  monthlyRent: 3000
+  monthlyWages: 6000
+  monthlyUtilities: 1500
+  monthlyOtherFixed: 500
+  monthlyHouseholdDrawings: 15000
+script:  # scripted answers in Hindi (Roman script); read-backs are answered "haan"
+  - {field: name, answer: "Lata"}
+  - {field: business_type, answer: "silai aur blouse ka kaam"}
+  - {field: area, answer: "shahar"}
+  - {field: is_woman, answer: "haan"}
+  - {field: age, answer: "iktalis"}
+  - {field: social_category, answer: "general"}
+  - {field: education, answer: "aathvi paas"}
+  - {field: location, answer: "Shastri Nagar"}
+  - {field: capex.silai_machine, answer: "teen machine chauvan hazaar"}
+  - {field: capex.overlock_machine, answer: "baais hazaar"}
+  - {field: capex.furniture, answer: "bees hazaar"}
+  - {field: capex_extra, answer: "nahi"}
+  - {field: price_per_unit, answer: "do sau"}
+  - {field: raw_material_per_unit, answer: "chalis"}
+  - {field: daily_capacity, answer: "roz chaubis piece"}
+  - {field: expected_units_per_day, answer: "roz das piece"}
+  - {field: monthly_rent, answer: "teen hazaar"}
+  - {field: monthly_wages, answer: "chhe hazaar"}
+  - {field: monthly_utilities, answer: "dedh hazaar"}
+  - {field: monthly_other_fixed, answer: "paanch sau"}
+  - {field: monthly_household_drawings, answer: "pandrah hazaar"}
+  - {field: existing_loans, answer: "nahi"}

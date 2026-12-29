@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Problem</title><link rel="stylesheet" href="base.css">
+<style>.f{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h2{font-size:76px;color:var(--m);font-weight:800;margin-bottom:64px}
+.row{display:flex;gap:36px}.card{width:390px;height:400px;background:#fff;border-radius:36px;border:3px solid #ead9c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;box-shadow:0 12px 30px #7a164014}
+.card svg{width:120px;height:120px;stroke:var(--m);fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.card b{font-family:"Baloo 2";font-size:50px;line-height:1}
+.miss{background:#fde8e8;color:#991b1b;border:2px solid #991b1b;border-radius:999px;padding:4px 28px;font-size:32px;font-weight:700}
+.n{width:530px;text-align:center;background:var(--m);color:#fff;border-radius:40px;padding:64px 30px 54px}.n .b{font-size:150px;line-height:1;color:var(--g);font-weight:800;white-space:nowrap}.n p{font-size:40px;line-height:1.25;margin-top:22px}
+.src{position:absolute;bottom:52px;font-size:25px;color:#6b5560}
+#a.leave{animation:out .6s forwards}#b{opacity:0}#b.show{opacity:1}</style>
+<body><div class="band t"></div><div class="band bt"></div>
+<div class="f" id="a"><h2 class="up" style="animation-delay:.2s">What a first-time founder lacks</h2><div class="row" id="cards"></div></div>
+<div class="f" id="b"><h2>Why it matters</h2><div class="row">
+<div class="n"><div class="b" id="n1">0%</div><p>credit gap for<br>women-owned MSMEs</p></div>
+<div class="n"><div class="b" id="n2">1 in 5</div><p id="l2">PMEGP applications<br>sanctioned</p></div>
+<div class="n"><div class="b" id="n3">0%</div><p>of Mudra loans<br>are NPAs</p></div></div>
+<div class="src" id="src"></div></div>
+<script>
+const Q=new URLSearchParams(location.search),IN=+(Q.get('in')||5);
+document.getElementById('src').textContent=Q.get('src')||'';
+document.getElementById('l2').innerHTML=(Q.get('label')||'PMEGP applications|sanctioned').replace('|','<br>');
+const I={Network:'<circle cx="24" cy="12" r="6"/><circle cx="10" cy="36" r="6"/><circle cx="38" cy="36" r="6"/><path d="M21 17 13 31M27 17l8 14M16 36h16"/>',Mentor:'<circle cx="24" cy="15" r="8"/><path d="M8 42c1-10 8-14 16-14s15 4 16 14"/>',Capital:'<circle cx="24" cy="24" r="18"/><path d="M17 15h14M17 21h14M17 15c10 0 10 12 0 12l11 9"/>',Paperwork:'<path d="M12 5h17l8 8v30H12zM29 5v8h8M18 22h13M18 29h13M18 36h8"/>'};
+document.getElementById('cards').innerHTML=Object.entries(I).map(([k,p],i)=>`<div class="card up" style="animation-delay:${.7+i*.7}s"><svg viewBox="0 0 48 48">${p}</svg><b>${k}</b><span class="miss" style="animation:pop .5s ${1.5+i*.7}s both">Missing</span></div>`).join('');
+window.start=()=>{const T=+(Q.get('beat')||9.5)*1000,a=document.getElementById('a'),b=document.getElementById('b');
+ setTimeout(()=>a.classList.add('leave'),T);
+ setTimeout(()=>{b.classList.add('show');b.querySelectorAll('h2,.n,.src').forEach((e,i)=>{e.style.animationDelay=i*.3+'s';e.classList.add('up')});
+  const t0=performance.now()+500,D=1900,ease=x=>1-Math.pow(1-x,3);
+  (function f(t){const x=ease(Math.max(0,Math.min(1,(t-t0)/D)));n1.textContent=Math.round(35*x)+'%';n3.textContent=(9.81*x).toFixed(2)+'%';n2.textContent='1 in '+Math.max(1,Math.round(IN*x));if(x<1)requestAnimationFrame(f)})(performance.now())},T+500)};
+</script></body></html>

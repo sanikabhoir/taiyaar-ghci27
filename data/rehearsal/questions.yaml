@@ -1,0 +1,106 @@
+# Bank rehearsal: questions a loan officer commonly asks, with the rule-based checks used to rate an
+# answer (clear / needs_detail / risky) and ONE tip per rating, in Hindi (Devanagari) and English.
+# Placeholders like {loan} are filled from the finance engine's result. Keywords are matched in the
+# founder's answer, so they are listed in Devanagari, romanised Hindi and English (she may type any).
+# These are coaching rules written for the prototype, not bank policy.
+questions:
+  - id: business
+    hi: "नमस्ते। अपने काम के बारे में बताइए: आप क्या बनाएँगी, और किसे बेचेंगी?"
+    en: "Hello. Tell me about your business: what will you make, and who will buy it?"
+    min_words: 10
+    expect_any: [grahak, customer, customers, dukaan, dukaanon, shop, shops, order, orders, boutique, mohalla, mohalle, school, shaadi, bazaar, market, haat, parlour, auraton, ladies, women, ग्राहक, ग्राहकों, दुकान, दुकानों, ऑर्डर, बुटीक, मोहल्ले, मोहल्ला, स्कूल, शादी, बाज़ार, बाजार, हाट, पार्लर, औरतों, महिलाओं]
+    risky_any: ["pata nahi", "socha nahi", "dekhenge", "jo bhi mile", "don't know", "not sure", "पता नहीं", "सोचा नहीं", "देखेंगे", "जो भी मिले"]
+    tip_clear_hi: "अच्छा जवाब। किसी असली ग्राहक या पक्के ऑर्डर का नाम भी बता सकती हैं।"
+    tip_detail_hi: "तीन बातें बताइए: क्या बनाएँगी, किसे बेचेंगी, और रोज़ कितना।"
+    tip_risky_hi: "'पता नहीं' मत कहिए। अपने ग्राहक पहले से तय रखिए, जैसे मोहल्ले की दुकानें या स्कूल के ऑर्डर।"
+    tip_clear_en: "Good answer. You could also name a real customer or a confirmed order."
+    tip_detail_en: "Say three things: what you will make, who will buy it, and how much each day."
+    tip_risky_en: "Do not say 'I don't know'. Have your customers lined up, such as nearby shops or school orders."
+  - id: loan_amount
+    hi: "आपको कितना लोन चाहिए, और वह पैसा किस चीज़ में लगेगा?"
+    en: "How much loan do you need, and what will the money be used for?"
+    min_words: 8
+    expect_numbers: [loan]
+    expect_any: [machine, machines, saamaan, furniture, fryer, kadhai, chair, chairs, kursi, equipment, auzaar, bhatti, table, मशीन, मशीनें, सामान, फ़र्नीचर, फर्नीचर, फ्रायर, कड़ाही, कुर्सी, औज़ार, भट्ठी, टेबल]
+    risky_any: ["jitna mil jaaye", "zyada se zyada", "ghar ke liye", "shaadi ke liye", "as much as possible", "for my house", "for a wedding", "जितना मिल जाए", "ज़्यादा से ज़्यादा", "घर के लिए", "शादी के लिए"]
+    tip_clear_hi: "बहुत अच्छा। कोटेशन साथ रखिए ताकि हर मशीन का दाम दिखा सकें।"
+    tip_detail_hi: "लोन की पक्की रक़म बोलिए, ₹{loan}, और बताइए कौन सी मशीन लेनी है।"
+    tip_risky_hi: "वही रक़म बोलिए जो फ़ाइल में है, ₹{loan}। अलग रक़म बोलने से भरोसा कम होता है।"
+    tip_clear_en: "Very good. Keep the quotations with you so you can show the price of each machine."
+    tip_detail_en: "State the exact loan amount, ₹{loan}, and say which machines you will buy."
+    tip_risky_en: "Say the amount that is in your file, ₹{loan}. A different amount reduces trust."
+  - id: own_contribution
+    hi: "आप अपनी तरफ़ से कितना पैसा लगाएँगी, और वह कहाँ से आएगा?"
+    en: "How much will you put in yourself, and where will it come from?"
+    min_words: 8
+    expect_numbers: [ownContribution]
+    expect_any: [bachat, savings, saved, jama, gehne, pati, parivaar, family, SHG, samooh, kamai, बचत, जमा, गहने, पति, परिवार, समूह, कमाई]
+    risky_any: ["kuch nahi", "udhaar", "sahukar", "byaaj par", "nothing", "borrow", "moneylender", "कुछ नहीं", "उधार", "साहूकार", "ब्याज पर"]
+    tip_clear_hi: "सही। बचत की पासबुक या SHG की एंट्री साथ ले जाइए।"
+    tip_detail_hi: "रक़म बोलिए, ₹{ownContribution}, और बताइए कि यह बचत से आएगी या परिवार से।"
+    tip_risky_hi: "अपना हिस्सा साहूकार के उधार से मत दिखाइए। बचत या परिवार की मदद बताइए।"
+    tip_clear_en: "Right. Take your savings passbook or SHG record with you."
+    tip_detail_en: "State the amount, ₹{ownContribution}, and say whether it comes from savings or family."
+    tip_risky_en: "Do not show your share as a moneylender's loan. Mention savings or family support."
+  - id: sales
+    hi: "रोज़ कितना काम होगा? आपको कैसे पता कि इतनी बिक्री होगी?"
+    en: "How much will you sell per day? How do you know?"
+    min_words: 10
+    expect_numbers: [unitsPerDay]
+    expect_any: [order, orders, grahak, customers, abhi, pehle, already, anubhav, experience, dukaan, roz, daily, mahine, ऑर्डर, ग्राहक, अभी, पहले, अनुभव, दुकान, रोज़, रोज, महीने]
+    risky_any: ["pata nahi", "shayad", "ummeed", "bahut saara", "maybe", "hopefully", "पता नहीं", "शायद", "उम्मीद", "बहुत सारा"]
+    tip_clear_hi: "अच्छा। पिछले ऑर्डर की डायरी या फ़ोटो दिखाएँगी तो और भरोसा होगा।"
+    tip_detail_hi: "रोज़ की गिनती बोलिए, {unitsPerDay}, और बताइए कि अभी कितने ग्राहक हैं।"
+    tip_risky_hi: "अंदाज़ा नहीं, गिनती बोलिए: रोज़ {unitsPerDay}। और बताइए यह किस आधार पर है।"
+    tip_clear_en: "Good. Showing a diary or photos of past orders will build more trust."
+    tip_detail_en: "State the daily count, {unitsPerDay}, and say how many customers you have now."
+    tip_risky_en: "Not a guess, a count: {unitsPerDay} a day. And explain what it is based on."
+  - id: emi
+    hi: "हर महीने किस्त कितनी बनेगी, और आप उसे कैसे भरेंगी?"
+    en: "What will the monthly instalment be, and how will you pay it?"
+    min_words: 8
+    expect_numbers: [emi]
+    expect_any: [kamai, bikri, bachat, mahine, profit, munafa, aamdani, income, sales, earnings, savings, कमाई, बिक्री, बचत, महीने, मुनाफ़ा, मुनाफा, आमदनी]
+    risky_any: ["subsidy se", "maaf", "baad mein dekhenge", "pati dega", "from the subsidy", "waived", "see later", "सब्सिडी से", "माफ़", "माफ", "बाद में देखेंगे", "पति देगा"]
+    tip_clear_hi: "बहुत बढ़िया। किस्त की तारीख़ भी याद रखिए।"
+    tip_detail_hi: "किस्त की रक़म बोलिए, ₹{emi}, और बताइए कि यह काम की कमाई से भरेंगी।"
+    tip_risky_hi: "किस्त काम की कमाई से भरने की बात कहिए। सब्सिडी या लोन माफ़ी पर भरोसा मत दिखाइए।"
+    tip_clear_en: "Excellent. Remember the instalment date too."
+    tip_detail_en: "State the instalment, ₹{emi}, and say you will pay it from the business income."
+    tip_risky_en: "Say you will pay from business income. Do not rely on the subsidy or a loan waiver."
+  - id: stress
+    hi: "अगर किसी महीने बिक्री कम हो गई, तो किस्त कैसे भरेंगी?"
+    en: "If sales drop in some month, how will you pay the instalment?"
+    min_words: 10
+    expect_any: [bachat, savings, jama, alag, kharcha kam, extra, dusra, SHG, samooh, buffer, reserve, set aside, cut costs, बचत, जमा, अलग, ख़र्च कम, खर्च कम, दूसरा, समूह]
+    risky_any: ["nahi bharenge", "nahi bhar", "pata nahi", "maaf", "bank se baat", "won't pay", "can't pay", "नहीं भरेंगे", "नहीं भर", "पता नहीं", "माफ़"]
+    tip_clear_hi: "सही सोच। हर महीने थोड़ी रक़म अलग रखने की आदत बनाइए।"
+    tip_detail_hi: "बताइए कि आप हर महीने कुछ बचत अलग रखेंगी, और ख़र्च कैसे कम करेंगी।"
+    tip_risky_hi: "कभी मत कहिए कि किस्त रुक जाएगी। अपनी बचत की योजना बताइए।"
+    tip_clear_en: "Good thinking. Make a habit of setting a little money aside every month."
+    tip_detail_en: "Say that you will keep some savings aside every month, and how you would cut costs."
+    tip_risky_en: "Never say the instalment will stop. Explain your savings plan."
+  - id: experience
+    hi: "इस काम का आपको कितना अनुभव है?"
+    en: "How much experience do you have in this work?"
+    min_words: 6
+    expect_any: [saal, varsh, years, anubhav, experience, training, seekha, sikha, learned, kaam kiya, worked, course, साल, वर्ष, अनुभव, प्रशिक्षण, सीखा, काम किया, कोर्स]
+    risky_any: ["koi anubhav nahi", "pehli baar", "kabhi nahi", "no experience", "first time", "never", "कोई अनुभव नहीं", "पहली बार", "कभी नहीं"]
+    tip_clear_hi: "अच्छा। प्रशिक्षण का प्रमाण पत्र हो तो साथ ले जाइए।"
+    tip_detail_hi: "कितने साल का अनुभव है और कहाँ सीखा, यह बताइए।"
+    tip_risky_hi: "अनुभव कम है तो प्रशिक्षण की बात कहिए, जैसे EDP या किसी दुकान पर काम सीखना।"
+    tip_clear_en: "Good. Take your training certificate with you if you have one."
+    tip_detail_en: "Say how many years of experience you have and where you learned."
+    tip_risky_en: "If your experience is short, mention training, such as EDP or learning at a shop."
+  - id: existing_loans
+    hi: "क्या आपके नाम पर पहले से कोई लोन चल रहा है?"
+    en: "Do you have any existing loans in your name?"
+    min_words: 3
+    expect_any: [nahi, koi nahi, haan, SHG, chal raha, chuka, khatam, "no", none, "yes", repaid, closed, नहीं, कोई नहीं, हाँ, चल रहा, चुका, ख़त्म, खत्म]
+    risky_any: ["pata nahi", "yaad nahi", "chhupa", "don't remember", "not sure", "पता नहीं", "याद नहीं", "छुपा"]
+    tip_clear_hi: "सही। जो भी लोन हो, उसकी पूरी जानकारी सच-सच दीजिए।"
+    tip_detail_hi: "साफ़ बोलिए: कोई लोन है या नहीं, और हो तो कितना बाक़ी है।"
+    tip_risky_hi: "पुराने लोन की बात कभी मत छुपाइए। बैंक सब देख लेता है।"
+    tip_clear_en: "Right. Give full and honest details of any loan you have."
+    tip_detail_en: "Say clearly whether you have a loan, and if so how much is left."
+    tip_risky_en: "Never hide an old loan. The bank can see everything."

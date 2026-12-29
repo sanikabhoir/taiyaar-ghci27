@@ -1,0 +1,205 @@
+# =====================================================================================
+# Taiyaar scheme and engine parameters: the ONLY place scheme values live.
+#
+# Every parameter is an object with:
+#   value:    the number / list the code uses
+#   source:   where the value must be checked (official document + section)
+#   verified: false until a team member has checked it against the official PDF.
+#
+# !!! NONE of these values has been verified yet. Before any real use, a human must
+# !!! open the source, confirm the value, and flip `verified` to true.
+#
+# Values marked "planning assumption" are not scheme rules; they are Taiyaar's
+# default modelling choices (editable) and the UI shows them as assumptions.
+# =====================================================================================
+
+pmegp:
+  name: {value: "PMEGP (Prime Minister's Employment Generation Programme)", source: "KVIC PMEGP portal (kviconline.gov.in)", verified: false}
+  margin_money_rate:
+    general:
+      urban: {value: 0.15, source: "PMEGP Guidelines, section on Margin Money (subsidy) rates", verified: false}
+      rural: {value: 0.25, source: "PMEGP Guidelines, section on Margin Money (subsidy) rates", verified: false}
+    special:
+      urban: {value: 0.25, source: "PMEGP Guidelines, section on Margin Money (subsidy) rates", verified: false}
+      rural: {value: 0.35, source: "PMEGP Guidelines, section on Margin Money (subsidy) rates", verified: false}
+  own_contribution_rate:
+    general: {value: 0.10, source: "PMEGP Guidelines, beneficiary's own contribution", verified: false}
+    special: {value: 0.05, source: "PMEGP Guidelines, beneficiary's own contribution", verified: false}
+  # The bank lends the project cost minus her own contribution. The margin money (subsidy) is kept by the
+  # bank (in a term deposit in her name) and adjusted against the loan only after this lock-in period.
+  subsidy_lock_in_years: {value: 3, source: "PMEGP Guidelines, margin money kept as Term Deposit Receipt for 3 years from the first disbursement", verified: false}
+  special_categories:
+    value: [women, sc, st, obc, minority, ex_servicemen, pwd, ner, hill_border]
+    source: "PMEGP Guidelines, definition of special category beneficiaries"
+    verified: false
+  max_project_cost:
+    manufacturing: {value: 5000000, source: "PMEGP Guidelines, maximum project cost (manufacturing)", verified: false}
+    service: {value: 2000000, source: "PMEGP Guidelines, maximum project cost (service / business)", verified: false}
+  min_age: {value: 18, source: "PMEGP Guidelines, eligibility conditions", verified: false}
+  edp_training:
+    mandatory: {value: true, source: "PMEGP Guidelines, EDP training before release of loan", verified: false}
+    short_course_max_project_cost: {value: 500000, source: "PMEGP Guidelines, EDP training duration by project size (shorter course up to this cost, longer above)", verified: false}
+  excluded_activities:
+    value:
+      - meat processing
+      - slaughter house
+      - beedi
+      - pan masala
+      - cigarette
+      - tobacco
+      - liquor
+      - toddy
+      - polythene carry bags
+      - tea cultivation
+      - coffee cultivation
+      - rubber cultivation
+    source: "PMEGP Guidelines, Negative List of activities"
+    verified: false
+
+mudra:
+  name: {value: "PMMY / Mudra (Pradhan Mantri MUDRA Yojana)", source: "mudra.org.in FAQ", verified: false}
+  categories:
+    shishu:
+      min_loan: {value: 0, source: "mudra.org.in FAQ, Q4 (Shishu: loans up to 50,000)", verified: false}
+      max_loan: {value: 50000, source: "mudra.org.in FAQ, Q4 (Shishu: loans up to 50,000)", verified: false}
+    kishore:
+      min_loan: {value: 50001, source: "mudra.org.in FAQ, Q4 (Kishor: above 50,000 and up to 5 lakh)", verified: false}
+      max_loan: {value: 500000, source: "mudra.org.in FAQ, Q4 (Kishor: above 50,000 and up to 5 lakh)", verified: false}
+    tarun:
+      min_loan: {value: 500001, source: "mudra.org.in FAQ, Q4 (Tarun: above 5 lakh to 10 lakh)", verified: false}
+      max_loan: {value: 1000000, source: "mudra.org.in FAQ, Q4 (Tarun: above 5 lakh to 10 lakh)", verified: false}
+    tarun_plus:
+      min_loan: {value: 1000001, source: "mudra.org.in FAQ, Q4 (Tarun Plus: above 10 lakh to 20 lakh)", verified: false}
+      max_loan: {value: 2000000, source: "mudra.org.in FAQ, Q4 (Tarun Plus: above 10 lakh to 20 lakh)", verified: false}
+      requires_repeat_borrower: {value: true, source: "mudra.org.in FAQ, Q4 (Tarun Plus only for those who availed and repaid a previous Tarun loan)", verified: false}
+  subsidy_rate: {value: 0.0, source: "mudra.org.in FAQ (PMMY is a loan scheme; no capital subsidy)", verified: false}
+  own_contribution_rate:
+    value: 0.10
+    source: "Planning assumption: the lending bank sets the margin; confirm with the branch"
+    verified: false
+  min_age: {value: 18, source: "Planning assumption (legal age to contract); confirm with the lending bank", verified: false}
+
+# Loan defaults: all planning assumptions, editable per founder.
+loan_defaults:
+  interest_rate_pa: {value: 0.11, source: "Planning assumption; actual rate is set by the lending bank", verified: false}
+  tenure_months: {value: 60, source: "Planning assumption (5 years including moratorium); confirm with bank", verified: false}
+  moratorium_months: {value: 6, source: "Planning assumption; confirm with bank", verified: false}
+  moratorium_type: {value: interest_only, source: "Planning assumption: interest is paid during moratorium (interest_only) or there is no moratorium (none)", verified: false}
+
+operations_defaults:
+  working_days_per_month: {value: 25, source: "Planning assumption", verified: false}
+  # Working capital in the project cost = months of raw material + months of fixed costs (rent, wages, utilities, other).
+  working_capital_months: {value: {raw_material: 1, fixed_costs: 1}, source: "Planning assumption: 1 month of raw material + 1 month of fixed costs; confirm with bank", verified: false}
+  # Other months for a business type, e.g. snacks: {raw_material: 2} (a key left out uses the default above).
+  working_capital_by_business: {value: {tailoring: {}, snacks: {}, beauty_parlour: {}}, source: "Planning assumption: no exceptions set", verified: false}
+  # Above this share of the project cost, she is asked to check the amount with the bank.
+  working_capital_review_share: {value: 0.4, source: "Planning assumption: more than 40% of the project cost is worth a check with the bank", verified: false}
+  depreciation_rate_wdv: {value: 0.15, source: "Planning assumption: written-down-value depreciation on machinery", verified: false}
+  # A new business does not sell its full expected amount at once: share of expected sales in month 1, 2, ...
+  # (100% after the list). Used in the 12-month chart, the 5-year projection and the late-start test.
+  ramp_up: {value: [0.5, 0.75], source: "Planning assumption: 50% of expected sales in month 1, 75% in month 2, 100% from month 3", verified: false}
+  tax_rate: {value: 0.0, source: "Planning assumption: income below the taxable limit in years 1-5; confirm with a CA", verified: false}
+
+verdict_thresholds:
+  min_dscr: {value: 1.25, source: "Planning assumption (common bank appraisal norm); confirm with bank", verified: false}
+  avg_dscr: {value: 1.5, source: "Planning assumption (common bank appraisal norm); confirm with bank", verified: false}
+  stress_sales_drop: {value: 0.25, source: "Planning assumption: stress test with 25% lower sales", verified: false}
+  stress_delay_months: {value: 3, source: "Planning assumption: stress test with 3 months of zero revenue", verified: false}
+  min_viable_capex_fraction: {value: 0.25, source: "Planning assumption: smallest project tried by the smaller-loan search", verified: false}
+  loan_search_precision: {value: 1000, source: "Planning assumption: smaller-loan search precision in rupees", verified: false}
+
+# Weekly plan = planned units per day x days worked that week. Ratios are sold / planned over the
+# rolling window; the monthly surplus is projected from the rolling weekly average.
+checkin_thresholds:
+  above_plan_min_sales_ratio: {value: 1.1, source: "Planning assumption: at least 110% of plan is above plan", verified: false}
+  on_track_min_sales_ratio: {value: 0.9, source: "Planning assumption: 90-110% of plan is on track", verified: false}
+  watch_min_sales_ratio: {value: 0.7, source: "Planning assumption: 70-90% of plan is watch; below 70% is at risk", verified: false}
+  on_track_min_emi_coverage: {value: 1.2, source: "Planning assumption: below 1.2x EMI cover the margin is thin (watch)", verified: false}
+  watch_min_emi_coverage: {value: 1.0, source: "Planning assumption: projected monthly surplus below the EMI is at risk", verified: false}
+  rolling_weeks: {value: 3, source: "Planning assumption: status and projection use the last 3 weeks (or fewer at the start)", verified: false}
+
+# Documents and to-do list (config-driven, never LLM-generated)
+documents:
+  common:
+    value:
+      - {id: photo, hi: "पासपोर्ट साइज़ फ़ोटो", en: "Passport-size photographs"}
+      - {id: address_proof, hi: "पते का प्रमाण (जैसे बिजली का बिल या राशन कार्ड)", en: "Address proof (e.g. electricity bill or ration card)"}
+      - {id: quotations, hi: "मशीन और सामान के कोटेशन (दुकान की पर्ची)", en: "Quotations for machines and equipment"}
+      - {id: project_report, hi: "तैयार की परियोजना रिपोर्ट (PDF)", en: "Taiyaar project report (PDF)"}
+      - {id: udyam, hi: "उद्यम पंजीकरण (सरकारी उद्यम वेबसाइट पर मुफ़्त)", en: "Udyam registration (free, on the official Udyam website)"}
+      - {id: caste_certificate, hi: "श्रेणी प्रमाण पत्र (अगर आरक्षित श्रेणी है)", en: "Category certificate (if claiming special category)", only_special: true}
+    source: "Planning checklist; confirm the exact list with the DIC / bank"
+    verified: false
+  pmegp:
+    value:
+      - {id: pmegp_application, hi: "PMEGP ऑनलाइन आवेदन (KVIC की वेबसाइट पर)", en: "PMEGP online application (KVIC portal)"}
+      - {id: edp_training, hi: "EDP प्रशिक्षण का प्रमाण पत्र (लोन मिलने से पहले ज़रूरी)", en: "EDP training certificate (required before loan release)"}
+      - {id: education_proof, hi: "पढ़ाई का प्रमाण (अंकपत्र)", en: "Education proof (mark sheet)"}
+    source: "PMEGP Guidelines, application and EDP sections"
+    verified: false
+  mudra:
+    value:
+      - {id: mudra_application, hi: "मुद्रा लोन का आवेदन फ़ॉर्म (बैंक शाखा से)", en: "Mudra loan application form (from the bank branch)"}
+    source: "mudra.org.in FAQ (apply at bank / NBFC / MFI branch)"
+    verified: false
+  food_business:
+    value:
+      - {id: fssai, hi: "FSSAI पंजीकरण या लाइसेंस (खाने का सामान बनाने के लिए)", en: "FSSAI registration or licence (food business)"}
+    source: "FSSAI FoSCoS guidance; confirm registration vs licence by turnover"
+    verified: false
+
+contacts:
+  dic: {value: "District Industries Centre (DIC)", source: "Planning label", verified: false}
+  shg: {value: "SHG federation / bank sakhi", source: "Planning label", verified: false}
+
+# To-do steps (config-driven, never LLM-generated). carry = document ids from `documents`.
+todo_steps:
+  value:
+    - id: udyam
+      when: {}
+      where_hi: "उद्यम पंजीकरण की सरकारी वेबसाइट या नज़दीकी CSC केंद्र"
+      where_en: "The official Udyam registration website or the nearest CSC centre"
+      carry: [address_proof]
+      say_hi: "मुझे अपने नए कारोबार का मुफ़्त उद्यम पंजीकरण करवाना है।"
+      say_en: "I want to do the free Udyam registration for my new business."
+    - id: fssai
+      when: {food: true}
+      where_hi: "FSSAI की वेबसाइट या नज़दीकी CSC केंद्र"
+      where_en: "The FSSAI website or the nearest CSC centre"
+      carry: [photo, address_proof]
+      say_hi: "मुझे खाने का सामान बनाने के लिए FSSAI पंजीकरण चाहिए।"
+      say_en: "I need FSSAI registration to make food products."
+    - id: quotations
+      when: {}
+      where_hi: "मशीन और सामान बेचने वाली दुकानें (कम से कम दो दुकानों से)"
+      where_en: "Shops that sell the machines and equipment (at least two shops)"
+      carry: [project_report]
+      say_hi: "कृपया इन मशीनों का GST के साथ लिखित कोटेशन दीजिए, दुकान की मोहर के साथ।"
+      say_en: "Please give a written quotation with GST for these machines, with the shop's stamp."
+    - id: pmegp_apply
+      when: {scheme: pmegp}
+      where_hi: "ज़िला उद्योग केंद्र (DIC) या KVIC की PMEGP वेबसाइट"
+      where_en: "District Industries Centre (DIC) or the KVIC PMEGP website"
+      carry: [photo, address_proof, education_proof, quotations, project_report, udyam, caste_certificate]
+      say_hi: "मैं PMEGP में आवेदन करना चाहती हूँ। मेरी परियोजना रिपोर्ट और कोटेशन ये रहे।"
+      say_en: "I want to apply under PMEGP. Here are my project report and quotations."
+    - id: edp
+      when: {scheme: pmegp}
+      where_hi: "DIC द्वारा बताई गई EDP प्रशिक्षण संस्था"
+      where_en: "The EDP training institute assigned by the DIC"
+      carry: [photo]
+      say_hi: "मेरा PMEGP आवेदन हो गया है; मुझे EDP प्रशिक्षण की तारीख़ चाहिए।"
+      say_en: "My PMEGP application is done; I need an EDP training date."
+    - id: mudra_apply
+      when: {scheme: mudra}
+      where_hi: "नज़दीकी बैंक शाखा (मुद्रा लोन के लिए)"
+      where_en: "The nearest bank branch (for a Mudra loan)"
+      carry: [photo, address_proof, quotations, project_report, udyam]
+      say_hi: "मैं मुद्रा लोन के लिए आवेदन करना चाहती हूँ। मेरी परियोजना रिपोर्ट यह रही।"
+      say_en: "I want to apply for a Mudra loan. Here is my project report."
+  source: "Planning checklist built from PMEGP Guidelines, mudra.org.in FAQ and FSSAI FoSCoS guidance; confirm locally"
+  verified: false
+
+retrieval:
+  no_answer_hi: {value: "इस सवाल का जवाब योजना के दिशानिर्देशों में नहीं मिला; DIC कार्यालय से पूछें।", source: "Product rule (no invented scheme rules)", verified: false}
+  no_answer_en: {value: "The scheme guidelines do not answer this question; please ask the DIC office.", source: "Product rule (no invented scheme rules)", verified: false}

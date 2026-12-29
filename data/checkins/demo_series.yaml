@@ -1,0 +1,16 @@
+# SAMPLE / SIMULATED: 12 weeks of check-ins used by the "simulate week N" control. Values are weekly
+# sales as a fraction of the plan's expected weekly sales (so they fit any plan). With the default
+# thresholds this series is on track at first, "watch" in week 5 and "at risk" in week 6, then recovers.
+weeks:
+  - {week: 1, sales_ratio: 1.02, days_worked: 6, problem: none}
+  - {week: 2, sales_ratio: 0.99, days_worked: 6, problem: none}
+  - {week: 3, sales_ratio: 0.94, days_worked: 6, problem: none}
+  - {week: 4, sales_ratio: 0.82, days_worked: 5, problem: payment_delay}
+  - {week: 5, sales_ratio: 0.72, days_worked: 5, problem: low_orders}
+  - {week: 6, sales_ratio: 0.50, days_worked: 4, problem: machine_breakdown}
+  - {week: 7, sales_ratio: 0.68, days_worked: 5, problem: low_orders}
+  - {week: 8, sales_ratio: 0.84, days_worked: 6, problem: none}
+  - {week: 9, sales_ratio: 0.94, days_worked: 6, problem: none}
+  - {week: 10, sales_ratio: 0.99, days_worked: 6, problem: none}
+  - {week: 11, sales_ratio: 1.04, days_worked: 6, problem: none}
+  - {week: 12, sales_ratio: 1.05, days_worked: 6, problem: none}

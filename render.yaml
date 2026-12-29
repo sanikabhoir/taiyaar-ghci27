@@ -1,0 +1,57 @@
+# Render blueprint: a free Node web service (the API) and a free static site (the React app). No secrets here:
+# every "sync: false" value is typed into the Render dashboard.
+# If Render gives a service another address, correct FRONTEND_URL and VITE_API_URL below and push.
+services:
+  - type: web
+    name: taiyaar-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build -w backend
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: FRONTEND_URL
+        value: https://taiyaar-web.onrender.com
+      # 512 MB: the light scheme search, no local embedding model (see docs/DEPLOY.md)
+      - key: EMBEDDING_PROVIDER
+        value: hash
+      - key: LLM_PROVIDER
+        value: grok
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_VISION_MODEL
+        value: qwen/qwen3.8-27b
+      - key: SPEECH_PROVIDER
+        value: sarvam
+      - key: VOICE_ENABLED
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+
+  - type: web
+    name: taiyaar-web
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build -w frontend
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_URL
+        value: https://taiyaar-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

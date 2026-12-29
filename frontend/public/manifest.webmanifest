@@ -1,0 +1,10 @@
+{
+  "name": "Taiyaar | तैयार",
+  "short_name": "Taiyaar",
+  "lang": "hi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffdf7",
+  "theme_color": "#8a1c4a",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

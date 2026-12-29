@@ -1,0 +1,6 @@
+{
+  "business_type|main ghar se blouse aur suit sil kar dena chahti hoon": { "value": "tailoring", "confidence": 0.95 },
+  "business_type|ladkiyon ko taiyaar karna, dulhan ka makeup": { "value": "beauty_parlour", "confidence": 0.9 },
+  "location|hamare yahan, station road ke paas": { "value": "Station Road", "confidence": 0.7 },
+  "scheme|jismein sarkar paisa wapas deti hai": { "value": "pmegp", "confidence": 0.8 }
+}

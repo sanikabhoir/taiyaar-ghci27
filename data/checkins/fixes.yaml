@@ -1,0 +1,135 @@
+# Weekly check-in: problems she can report, and the rule-based suggestions (one per check-in).
+# Coaching suggestions written for the prototype; not financial advice.
+#
+# A suggestion is picked by status:
+#   above_plan / on_track -> a positive message with a growth tip (kind: growth)
+#   watch                 -> one practical fix for the problem she picked (problem: none = general)
+#   at_risk               -> only here: talk to the bank branch early (kind: bank)
+# Each status/problem has at least two, so consecutive weeks do not repeat the same advice unless the
+# status and the problem are both unchanged (then the app says it is the same advice as last week).
+problems:
+  - {id: none, hi: "कोई दिक्कत नहीं", en: "No problem"}
+  - {id: low_orders, hi: "ऑर्डर कम आए", en: "Fewer orders"}
+  - {id: price_pressure, hi: "ग्राहक कम दाम माँगते हैं", en: "Customers want lower prices"}
+  - {id: raw_material_costly, hi: "कच्चा माल महँगा हुआ", en: "Raw material got costlier"}
+  - {id: health_family, hi: "तबीयत या घर की वजह से छुट्टी हुई", en: "Days off for health or family"}
+  - {id: machine_breakdown, hi: "मशीन ख़राब हुई", en: "Machine broke down"}
+  - {id: payment_delay, hi: "पैसे देर से मिले", en: "Customers paid late"}
+fixes:
+  # --- above plan / on track: positive, with a growth tip ---
+  - id: grow_buffer
+    kind: growth
+    status: [above_plan, on_track]
+    hi: "बहुत बढ़िया! ज़्यादा कमाई का एक हिस्सा अलग रखिए, ताकि किसी कमज़ोर महीने में भी किस्त आराम से भर सकें।"
+    en: "Well done! Keep part of the extra money aside as an instalment buffer for a weaker month."
+  - id: grow_stock
+    kind: growth
+    status: [above_plan]
+    hi: "माँग अच्छी है। थोक बाज़ार से थोड़ा ज़्यादा माल एक साथ लेने की सोचिए, ताकि बड़े ऑर्डर भी ले सकें।"
+    en: "Demand is good. Consider buying a little more stock in bulk so you can take bigger orders."
+  - id: grow_channel
+    kind: growth
+    status: [above_plan, on_track]
+    hi: "अच्छा चल रहा है। बिक्री का एक और रास्ता आज़माइए: पुराने ग्राहकों को फ़ोन पर नए काम की फ़ोटो भेजिए, या हफ़्ते के बाज़ार में स्टॉल लगाइए।"
+    en: "Good going. Try a second sales channel: send photos of new work to past customers by phone, or set up a stall at the weekly market."
+  - id: grow_record
+    kind: growth
+    status: [on_track]
+    hi: "सब ठीक है। रोज़ की बिक्री लिखते रहिए, और हर हफ़्ते किस्त के लिए पैसा अलग रखते रहिए।"
+    en: "All good. Keep writing down daily sales and keep setting aside money for the instalment every week."
+  # --- watch: one practical fix for the problem she picked ---
+  - id: watch_low_orders
+    kind: fix
+    status: [watch]
+    problem: low_orders
+    hi: "पुराने ग्राहकों को नए डिज़ाइन की फ़ोटो भेजिए, और पास के स्कूल, बुटीक या दुकान से पक्का ऑर्डर माँगिए।"
+    en: "Send photos of new designs to past customers, and ask a nearby school, boutique or shop for a firm order."
+  - id: watch_low_orders_2
+    kind: fix
+    status: [watch]
+    problem: low_orders
+    hi: "पाँच पड़ोसियों या जान-पहचान वालों को अपने काम के बारे में बताइए, और एक साथ कई सामान लेने पर थोड़ी छूट दीजिए।"
+    en: "Tell five neighbours or acquaintances about your work, and give a small discount on bigger orders."
+  - id: watch_price
+    kind: fix
+    status: [watch]
+    problem: price_pressure
+    hi: "लागत से कम दाम मत कीजिए। अपने काम की अच्छाई बताइए, और कम दाम चाहने वालों के लिए एक सादा और सस्ता विकल्प रखिए।"
+    en: "Do not go below your cost. Explain the quality of your work, and keep a simpler, cheaper option for customers who want a lower price."
+  - id: watch_price_2
+    kind: fix
+    status: [watch]
+    problem: price_pressure
+    hi: "आस-पास के दाम पता कीजिए। अगर आपका दाम ठीक है तो उसी पर टिके रहिए, और पक्के ग्राहकों को बार-बार आने पर छोटा फ़ायदा दीजिए।"
+    en: "Check prices nearby. If yours is fair, hold it, and give regular customers a small benefit for coming back."
+  - id: watch_raw_material
+    kind: fix
+    status: [watch]
+    problem: raw_material_costly
+    hi: "थोक बाज़ार से एक साथ माल लीजिए, और दो दुकानों के दाम मिलाइए। ज़रूरत हो तो दाम थोड़ा बढ़ाइए।"
+    en: "Buy in bulk from the wholesale market and compare two suppliers. Raise prices slightly if needed."
+  - id: watch_raw_material_2
+    kind: fix
+    status: [watch]
+    problem: raw_material_costly
+    hi: "हर सामान में कितना माल लगता है, यह लिखिए, और बचे हुए माल से छोटा सामान बनाकर बर्बादी कम कीजिए।"
+    en: "Note how much material each piece uses, and cut waste by making small items from leftovers."
+  - id: watch_health
+    kind: fix
+    status: [watch]
+    problem: health_family
+    hi: "घर के किसी सदस्य या मददगार को रोज़ का काम सिखाइए, ताकि आपके न होने पर भी काम चले।"
+    en: "Teach a family member or helper the daily work so it continues when you are away."
+  - id: watch_health_2
+    kind: fix
+    status: [watch]
+    problem: health_family
+    hi: "छुट्टी के दिनों के लिए कम ऑर्डर लीजिए, और ग्राहकों से एक दिन ज़्यादा का समय माँगिए, ताकि ऑर्डर समय पर पूरे हों।"
+    en: "Take fewer orders around days off, and ask customers for one extra day so every order is delivered on time."
+  - id: watch_machine
+    kind: fix
+    status: [watch]
+    problem: machine_breakdown
+    hi: "मशीन की वारंटी देखिए और जल्दी ठीक करवाइए; तब तक पहले से आए ऑर्डर पूरे करने पर ध्यान दीजिए।"
+    en: "Check the machine's warranty and get it repaired quickly; meanwhile finish the orders already taken."
+  - id: watch_machine_2
+    kind: fix
+    status: [watch]
+    problem: machine_breakdown
+    hi: "पास के मिस्त्री का नंबर रखिए, और हर हफ़्ते मशीन की सफ़ाई और तेल देना तय कीजिए।"
+    en: "Keep a local mechanic's number, and clean and oil the machine every week."
+  - id: watch_payment
+    kind: fix
+    status: [watch]
+    problem: payment_delay
+    hi: "नए ऑर्डर पर आधा पैसा पहले लीजिए, और उधार की एक सूची बनाकर हर हफ़्ते याद दिलाइए।"
+    en: "Take half the payment in advance on new orders, and keep a list of dues to follow up weekly."
+  - id: watch_payment_2
+    kind: fix
+    status: [watch]
+    problem: payment_delay
+    hi: "सामान देते समय ही पूरा पैसा लेने की आदत डालिए, और बड़े उधार वाले ग्राहक से किस्तों में पैसा लेना तय कीजिए।"
+    en: "Make it a habit to take full payment on delivery, and agree on instalments with customers who owe a lot."
+  - id: watch_general
+    kind: fix
+    status: [watch]
+    problem: none
+    hi: "रोज़ की बिक्री एक कॉपी में लिखिए, और देखिए किस दिन सबसे कम बिक्री होती है; उस दिन पुराने ग्राहकों से संपर्क कीजिए।"
+    en: "Write down daily sales in a notebook and see which day sells least; contact past customers on that day."
+  - id: watch_general_2
+    kind: fix
+    status: [watch]
+    problem: none
+    hi: "इस हफ़्ते जो ख़र्च रुक सकता है उसे रोकिए, और हर हफ़्ते किस्त के लिए थोड़ा पैसा अलग रखिए।"
+    en: "Pause any spending that can wait this week, and set aside a little money for the instalment every week."
+  # --- at risk: only here, talk to the bank branch early ---
+  - id: at_risk_bank
+    kind: bank
+    status: [at_risk]
+    hi: "किस्त छूटने से पहले ही बैंक शाखा जाकर बात कीजिए, और इस हफ़्ते के ख़र्च में से जो रुक सकता है, रोकिए।"
+    en: "Talk to the bank branch before an instalment is missed, and pause any spending that can wait this week."
+  - id: at_risk_bank_2
+    kind: bank
+    status: [at_risk]
+    hi: "इसी हफ़्ते बैंक शाखा में अपनी स्थिति बताइए और पूछिए कि किस्त के लिए क्या विकल्प हैं; जल्दी बात करने से रास्ता आसान रहता है।"
+    en: "Visit your bank branch this week, explain the situation and ask what options there are for the instalment; talking early keeps more options open."

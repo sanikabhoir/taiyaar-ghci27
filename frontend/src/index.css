@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #8a1c4a;
+  --color-brand-dark: #5e1032;
+  --color-ink: #111111;
+  --color-paper: #fffdf7;
+  --color-ok: #14532d;
+  --color-warn: #7c2d12;
+  --color-risk: #991b1b;
+  --font-sans: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+html {
+  font-size: 18px;
+  /* F24: a field the browser scrolls to (Tab, focus on an error) never ends up under the sticky top bar or the sticky submit bar */
+  scroll-padding-top: 8rem;
+  scroll-padding-bottom: 9rem;
+}
+body {
+  @apply bg-paper text-ink;
+}
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
