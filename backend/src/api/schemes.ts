@@ -14,6 +14,7 @@ import { getEmbedder } from "../rag/embed.js";
 import { ensureIngested, hindiTitles, listSources } from "../rag/ingest.js";
 import { getStore } from "../rag/store.js";
 import { buildChecklist, buildTodo, configRules } from "../services/checklist.js";
+import { schemeNotice } from "../services/schemeStatus.js";
 import { getSettings } from "../settings.js";
 
 export const router = Router();
@@ -36,6 +37,10 @@ function askContext(file: ProjectFileDoc | null, history: AskContext["history"])
     eligible: checks.every((c) => c.passed) ? [inp.scheme] : [],
     mudraCategory: ev.plan.mudraCategory ?? null,
     history: history.slice(-3),
+    papers: (() => {
+      const list = buildChecklist(file.input, file.result);
+      return { hi: list.map((d) => d.hi), en: list.map((d) => d.en) };
+    })(),
     figures: (() => {
       const f = keyFacts(file);
       return { projectCost: f.projectCost, ownContribution: f.ownContribution, subsidy: f.subsidy, loan: f.loan, effectiveLoan: f.effectiveLoan, lockInYears: f.subsidyLockInYears, emi: f.emi };
@@ -67,7 +72,7 @@ router.get(
   "/schemes/checklist/:fid",
   ah(async (req, res) => {
     const file = await projects.require(z.uuid().parse(req.params.fid));
-    res.json({ checklist: buildChecklist(file.input, file.result), todo: buildTodo(file.input, file.result) });
+    res.json({ checklist: buildChecklist(file.input, file.result), todo: buildTodo(file.input, file.result), notice: schemeNotice(file.input) });
   }),
 );
 

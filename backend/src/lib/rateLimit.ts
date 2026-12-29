@@ -50,9 +50,10 @@ export function publicLimits(): RequestHandler[] {
   if (!getSettings().rateLimit) return [];
   const login = limiter(15 * MIN, 20, clientIp, { skipSuccessfulRequests: true });
   const signup = limiter(60 * MIN, 20, clientIp);
+  const demo = limiter(60 * MIN, 40, clientIp); // several judges may share one office network
   return [
     limiter(5 * MIN, 600, clientIp),
-    (req, res, next) => (req.path === "/auth/login" ? login(req, res, next) : req.path === "/auth/signup" ? signup(req, res, next) : next()),
+    (req, res, next) => (req.path === "/auth/login" ? login(req, res, next) : req.path === "/auth/signup" ? signup(req, res, next) : req.path === "/auth/demo" ? demo(req, res, next) : next()),
     onlyAi(limiter(10 * MIN, getSettings().aiLimitPerIp, clientIp)),
   ];
 }

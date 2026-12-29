@@ -23,7 +23,7 @@ function view(s: RehearsalState | null, lang: Lang) {
       index: s.index,
       done: s.done,
       question: s.question ? s.question[lang] : null,
-      turns: s.turns.map((t) => ({ qid: t.qid, question: t.question[lang], answer: t.answer, rating: t.rating, feedback: t.feedback[lang], tip: t.tip[lang] })),
+      turns: s.turns.map((t) => ({ qid: t.qid, question: t.question[lang], answer: t.answerIn?.[lang] ?? t.answer, rating: t.rating, feedback: t.feedback[lang], tip: t.tip[lang] })),
     },
     summary: { answered: sum.answered, total: sum.total, clear: sum.clear, needsDetail: sum.needsDetail, risky: sum.risky, tips: sum.tips[lang] },
     total,

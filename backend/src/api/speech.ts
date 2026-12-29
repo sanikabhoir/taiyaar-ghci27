@@ -50,9 +50,10 @@ router.post(
     const text = forSpeech(body.text);
     const lang = body.lang ?? langOf(req);
     const speech = getSpeech();
-    // Cache by provider + text so replaying a message is free.
+    // Cache by provider + text so replaying a message is free. In her own folder: the text can hold her name and
+    // figures, so "delete my data" removes it too.
     const key = crypto.createHash("sha256").update(`${speech.name}|${lang}|${text}`).digest("hex");
-    const dir = path.join(getSettings().outputDir, "tts");
+    const dir = path.join(getSettings().outputDir, req.auth!.founderId, "tts");
     const file = path.join(dir, `${key}.wav`);
     let audio: Buffer;
     if (fs.existsSync(file)) audio = fs.readFileSync(file);

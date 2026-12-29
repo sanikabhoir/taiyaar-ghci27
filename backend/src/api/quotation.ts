@@ -10,6 +10,7 @@ import multer from "multer";
 import { z } from "zod";
 import { projects, quotations } from "../db/repositories.js";
 import { ah, HttpError, notFound } from "../lib/http.js";
+import { imageType } from "../lib/images.js";
 import { getLLM } from "../llm/index.js";
 import { combineQuotations, compareQuotation } from "../quotation/compare.js";
 import { QUOTATION_DIR, readQuotation } from "../quotation/read.js";
@@ -20,7 +21,6 @@ import { ManualQuotationSchema, manualToExtraction, type QuotationExtraction } f
 export const router = Router();
 /** Sample quotation images and their list need no login (they are fictional demo files). */
 export const publicRouter = Router();
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } });
 const Fid = z.uuid();
 const SampleId = z.enum(SAMPLE_QUOTATIONS.map((s) => s.id) as [string, ...string[]]);
@@ -144,8 +144,9 @@ router.post(
   ah(async (req, res) => {
     const fid = Fid.parse(req.params.fid);
     if (!req.file) throw new HttpError(400, "invalid_input", "photo is required (field 'photo')");
-    if (!IMAGE_TYPES.includes(req.file.mimetype)) throw new HttpError(415, "unsupported_image", "use a JPEG, PNG or WebP photo");
-    res.json(await fromImage(fid, req.file.buffer, req.file.mimetype, false));
+    const type = imageType(req.file.buffer);
+    if (!type) throw new HttpError(415, "unsupported_image", "use a JPEG, PNG or WebP photo");
+    res.json(await fromImage(fid, req.file.buffer, type, false));
   }),
 );
 

@@ -79,6 +79,9 @@ export const users = {
   async remove(id: string) {
     await User.deleteOne({ _id: id });
   },
+  async removeByFounder(founderId: string) {
+    await User.deleteOne({ founderId });
+  },
 };
 
 export const founders = {
@@ -94,16 +97,21 @@ export const founders = {
   async setName(id: string, name: string) {
     await Founder.updateOne({ _id: id }, { name });
   },
+  /** Ids of sample (demo) founders made before `date`. Never a real founder. */
+  async samplesBefore(date: Date, limit: number): Promise<string[]> {
+    const rows = await Founder.find({ isSample: true, createdAt: { $lt: date } }, { _id: 1 }).limit(limit).lean<Array<{ _id: string }>>();
+    return rows.map((r) => r._id);
+  },
   async list(): Promise<FounderDoc[]> {
     return Founder.find().sort({ updatedAt: -1 }).lean<FounderDoc[]>();
   },
-  /** "Delete my data": removes every record and generated file for this founder. */
   /** "Start over": her business profile and everything worked out from it is removed; the account stays. */
   async resetBusiness(id: string): Promise<void> {
     for (const m of FOUNDER_COLLECTIONS) await (m as typeof Interview).deleteMany({ founderId: id });
     await Founder.updateOne({ _id: id }, { name: "" });
     fs.rmSync(path.join(getSettings().outputDir, id), { recursive: true, force: true });
   },
+  /** "Delete my data": removes every record and generated file for this founder. */
   async deleteAll(id: string): Promise<void> {
     await Founder.deleteOne({ _id: id });
     for (const m of FOUNDER_COLLECTIONS) await (m as typeof Interview).deleteMany({ founderId: id });
@@ -151,6 +159,11 @@ export const projects = {
     const doc = { ...data, texts: {}, profileVersion: newVersion(), engineVersion: ENGINE_VERSION };
     await ProjectFile.updateOne({ founderId }, doc, { upsert: true });
     return { founderId, ...doc };
+  },
+  /** Words only (demo account): the figures and the plan stay as they are; texts with the old name are dropped. */
+  async setProfileWords(founderId: string, words: { name: string; location: string; education: string }, activity: string) {
+    const set = { ...Object.fromEntries(Object.entries(words).map(([k, v]) => [`profile.${k}`, v])), "input.activity": activity, texts: {}, profileVersion: newVersion() };
+    await ProjectFile.updateOne({ founderId }, { $set: set });
   },
   async setPlan(founderId: string, plan: "full" | "suggested") {
     await ProjectFile.updateOne({ founderId }, { plan, texts: {}, profileVersion: newVersion() });

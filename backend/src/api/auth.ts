@@ -7,6 +7,7 @@ import { z } from "zod";
 import { founders, interviews, projects, users } from "../db/repositories.js";
 import { hashPassword, issueJwt, langOf, requireAuth, verifyPassword } from "../lib/auth.js";
 import { ah, HttpError } from "../lib/http.js";
+import { createDemo, removeOldDemos, translateDemo } from "../services/demo.js";
 
 export const router = Router();
 
@@ -36,8 +37,13 @@ router.post(
     const login = parseLogin(body.login);
     if (!login) throw new HttpError(400, "invalid_login", "enter a valid email address or 10-digit mobile number");
     if (await users.byLogin(login)) throw new HttpError(409, "account_exists", "an account with this email or mobile number already exists");
+    const passwordHash = await hashPassword(body.password);
     const founder = await founders.create(body.lang);
-    const user = await users.create({ ...login, passwordHash: hashPassword(body.password), lang: body.lang, founderId: founder._id });
+    const user = await users.create({ ...login, passwordHash, lang: body.lang, founderId: founder._id }).catch(async (err: { code?: number }) => {
+      await founders.deleteAll(founder._id); // no founder file without an account
+      // the same login was signed up at the same moment (e.g. a double tap)
+      throw err.code === 11000 ? new HttpError(409, "account_exists", "an account with this email or mobile number already exists") : err;
+    });
     res.status(201).json({ token: issueJwt(user._id, founder._id), user: { id: user._id, founderId: founder._id, lang: user.lang, ...login } });
   }),
 );
@@ -49,8 +55,19 @@ router.post(
     const login = parseLogin(body.login);
     const user = login ? await users.byLogin(login) : null;
     // same answer for "no such user" and "wrong password"
-    if (!user || !verifyPassword(body.password, user.passwordHash)) throw new HttpError(401, "bad_credentials", "wrong login or password");
+    if (!user || !(await verifyPassword(body.password, user.passwordHash))) throw new HttpError(401, "bad_credentials", "wrong login or password");
     res.json({ token: issueJwt(user._id, user.founderId), user: { id: user._id, founderId: user.founderId, lang: user.lang, email: user.email, phone: user.phone } });
+  }),
+);
+
+/** "Try the demo": a private copy of the fictional founder, already filled in. No sign-up. */
+router.post(
+  "/auth/demo",
+  ah(async (req, res) => {
+    const { lang } = LangSchema.parse(req.body);
+    const user = await createDemo(lang);
+    void removeOldDemos().catch((err: Error) => console.warn("removing old demo accounts failed:", err.message));
+    res.status(201).json({ token: issueJwt(user._id, user.founderId), user: { id: user._id, founderId: user.founderId, lang } });
   }),
 );
 
@@ -63,6 +80,8 @@ router.get(
     const [user, founder, state, file] = await Promise.all([users.byId(userId), founders.get(founderId), interviews.get(founderId), projects.get(founderId)]);
     res.json({
       user: { id: userId, email: user?.email ?? null, phone: user?.phone ?? null, lang: langOf(req) },
+      /** The fictional "Try the demo" founder. */
+      demo: founder.isSample,
       founder: { id: founderId, name: founder.name || (state?.values.name?.value as string | undefined) || "" },
       registered: file !== null,
       draftStarted: Boolean(state && Object.keys(state.values).length),
@@ -78,6 +97,7 @@ router.patch(
   ah(async (req, res) => {
     const { lang } = LangSchema.parse(req.body);
     await users.setLang(req.auth!.userId, lang);
+    if ((await founders.get(req.auth!.founderId)).isSample) await translateDemo(req.auth!.founderId, lang);
     res.json({ lang });
   }),
 );

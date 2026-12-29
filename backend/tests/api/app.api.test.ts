@@ -14,12 +14,12 @@ beforeAll(startTestDb);
 afterAll(stopTestDb);
 
 describe("passwords and tokens", () => {
-  it("hashes passwords (never stored as given) and verifies them", () => {
-    const h = hashPassword("secret123");
+  it("hashes passwords (never stored as given) and verifies them", async () => {
+    const h = await hashPassword("secret123");
     expect(h).not.toContain("secret123");
-    expect(verifyPassword("secret123", h)).toBe(true);
-    expect(verifyPassword("secret124", h)).toBe(false);
-    expect(hashPassword("secret123")).not.toBe(h); // salted
+    expect(await verifyPassword("secret123", h)).toBe(true);
+    expect(await verifyPassword("secret124", h)).toBe(false);
+    expect(await hashPassword("secret123")).not.toBe(h); // salted
   });
   it("tokens are signed and expire", () => {
     const t = issueJwt("u1", "f1");

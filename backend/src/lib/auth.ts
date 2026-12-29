@@ -3,6 +3,7 @@
  * HS256 JSON Web Tokens signed with JWT_SECRET. No password or token is ever logged.
  */
 import crypto from "node:crypto";
+import { promisify } from "node:util";
 import type { NextFunction, Request, Response } from "express";
 import { users } from "../db/repositories.js";
 import { getSettings } from "../settings.js";
@@ -11,17 +12,20 @@ import type { Lang } from "./lang.js";
 
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 } as const;
 
-export function hashPassword(password: string): string {
+/** Off the main thread, so one login never holds up the other visitors. */
+const scrypt = promisify<string, Buffer, number, crypto.ScryptOptions, Buffer>(crypto.scrypt);
+
+export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16);
-  const hash = crypto.scryptSync(password, salt, SCRYPT.keylen, { N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p });
+  const hash = await scrypt(password, salt, SCRYPT.keylen, { N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p });
   return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString("base64")}$${hash.toString("base64")}`;
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [alg, n, r, p, saltB64, hashB64] = stored.split("$");
   if (alg !== "scrypt" || !saltB64 || !hashB64) return false;
   const expected = Buffer.from(hashB64, "base64");
-  const actual = crypto.scryptSync(password, Buffer.from(saltB64, "base64"), expected.length, { N: Number(n), r: Number(r), p: Number(p) });
+  const actual = await scrypt(password, Buffer.from(saltB64, "base64"), expected.length, { N: Number(n), r: Number(r), p: Number(p) });
   return crypto.timingSafeEqual(actual, expected);
 }
 

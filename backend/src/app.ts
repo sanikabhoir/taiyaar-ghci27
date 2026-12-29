@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
+import multer from "multer";
 import { ZodError } from "zod";
 import { apiRouter } from "./api/index.js";
 import { HttpError } from "./lib/http.js";
@@ -17,12 +18,18 @@ function serveWeb(app: express.Express, dir: string) {
   });
 }
 
-export function createApp(opts: { webDir?: string } = {}) {
+/** `ready`: the database and documents. Until then the health check answers at once and other API calls wait. */
+export function createApp(opts: { webDir?: string; ready?: Promise<unknown> } = {}) {
   const settings = getSettings();
   const app = express();
   app.disable("x-powered-by");
   if (settings.trustProxy) app.set("trust proxy", 1);
-  app.use(cors({ origin: settings.corsOrigins }));
+  app.use((_req, res, next) => {
+    res.set({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" });
+    if (settings.production) res.set("Strict-Transport-Security", "max-age=31536000");
+    next();
+  });
+  app.use(cors({ origin: settings.corsOrigins, maxAge: 86400 })); // the browser asks for permission once a day, not before every call
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/health", (_req, res) => {
@@ -33,6 +40,12 @@ export function createApp(opts: { webDir?: string } = {}) {
     res.json({ ok: true });
   });
 
+  // her answers are private: never kept by a shared cache
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "private, no-cache");
+    if (opts.ready) opts.ready.then(() => next(), next);
+    else next();
+  });
   app.use("/api", apiRouter());
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "not_found" });
@@ -48,6 +61,11 @@ export function createApp(opts: { webDir?: string } = {}) {
     }
     if (err instanceof HttpError) {
       res.status(err.status).json({ error: err.code, message: err.message });
+      return;
+    }
+    if (err instanceof multer.MulterError) {
+      const big = err.code === "LIMIT_FILE_SIZE";
+      res.status(big ? 413 : 400).json({ error: big ? "file_too_large" : "invalid_input", message: big ? "the file is too large" : "the file could not be read" });
       return;
     }
     // static files and the body parser report their own 4xx (missing asset, broken JSON, too large)

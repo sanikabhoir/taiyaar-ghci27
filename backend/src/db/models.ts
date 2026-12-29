@@ -104,6 +104,7 @@ export const SchemeChunk = mongoose.model(
       text: { type: String, required: true },
       embedding: { type: [Number], required: true },
       embeddingModel: String,
+      contentHash: String,
     },
     opts,
   ),

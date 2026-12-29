@@ -153,7 +153,7 @@ describe("E22: a busy photo reader", () => {
       }
     }
     setLLM(new Busy());
-    const photo = await request(app).post(`/api/quotation/${fid}`).set(h).attach("photo", Buffer.from("png"), { filename: "q.png", contentType: "image/png" });
+    const photo = await request(app).post(`/api/quotation/${fid}`).set(h).attach("photo", Buffer.from("\x89PNG\r\n\x1a\n0", "latin1"), { filename: "q.png", contentType: "image/png" });
     expect(photo.status).toBe(503);
     expect(photo.body.error).toBe("photo_busy");
     const sample = await request(app).post(`/api/quotation/${fid}/sample/higher`).set(h);
