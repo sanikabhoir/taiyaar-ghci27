@@ -2,16 +2,16 @@
 
 | Part | Status |
 |---|---|
-| Accounts | Real: phone or email + password (scrypt hash), JWT login, users stored in MongoDB (`MONGODB_URI`). Each user can only reach her own business (403 otherwise). "Delete my account" removes every record. |
-| Finance engine (EMI, DSCR, stress tests, verdicts, smaller-loan search, growth projections, check-in status) | **Real code, tested.** The scheme parameters it uses are planning values, **not yet verified** (`verified: false` in `schemes.yaml`). |
+| Accounts | Real: phone or email + password (scrypt hash), JWT login, users stored in MongoDB. Each user can only reach their own business (403 otherwise). "Delete everything" removes every record. |
+| Finance engine (EMI, DSCR, stress tests, verdicts, smaller-loan search, growth projections, check-in status) | **Real code, tested.** Scheme values were compared with the official documents, but stay marked **not yet verified** (`verified: false` in `schemes.yaml`) until a team member signs them off. |
 | Registration (form and chat), Hindi number normaliser, read-backs | Real. Both write the same profile. |
-| LLM texts (explanations, audio summary, scheme answers, rehearsal feedback, check-in notes, chat extraction) | **Real model, run live** through Groq (`openai/gpt-oss-120b`), in Hindi and English. Every text passes the number validator and the language check (pure Devanagari or pure English, no romanised Hindi, no other scripts, no internal codes), else it is regenerated, then replaced by a fixed template. On the Groq free tier (8,000 tokens/minute) bursts of requests can still fall back to templates. |
+| AI (reading long chat answers, choosing the scheme rule or passage for a question, a one-line practice comment, check-in notes, quotation photos) | **Real models, run live** through Groq. Verdict and summary sentences are written by code; `AI_REWRITES=true` lets the AI rephrase them. AI text passes a number check and a language check, else a fixed text is used. The Groq free plan allows about 10 requests a minute and 100 a day per model; backup models take over, and after that the app continues without AI. |
 | Speech (Sarvam STT and TTS) | **Run live and working** in Hindi and English (round trip: spoken sentence → transcribed exactly). Microphone needs `localhost` or HTTPS. Can be switched off with `VOICE_ENABLED=false`. |
-| Scheme Q&A | Real retrieval over the **official MUDRA FAQ page**. **PMEGP guidelines, PMEGP FAQ and FSSAI guidance are missing**, so PMEGP questions mostly get "not found". English answers quote the English source; Hindi answers quote the Hindi source where one exists. |
-| Quotation check | The comparison is real code. **Photos are off**: no vision model is available on the configured endpoint, so she types the quotation lines (manual entry), and the UI says so. The 3 sample quotations (fictional vendors) are labelled. |
+| Scheme questions | Checked rules and quotes from the **official PMEGP guidelines (7 December 2023)** and the **official MUDRA FAQ**, with the page shown. The **PMEGP FAQ and FSSAI guidance are missing**, so some questions get "ask the DIC office". |
+| Quotation check | The comparison is real code. A photo is read by a real vision model and she confirms the amounts; she can also type them. |
 | Sample quotations | **Fictional vendors**, labelled "Sample". |
 | Weekly check-ins | Her own weekly entries are real. **"Add sample weeks" is simulated** and labelled "For demonstration". |
-| Helper dashboard / shared demo login | **Removed** in the redesign. |
+| "Try the demo" | Opens a private copy of a **fictional founder** (Sunita) with sample check-ins, labelled "Sample". The copy is deleted after a day. |
 | Benchmarks (prices, capacity, rent ranges) | Planning estimates, `verified: false`. |
 | Accessibility | Lighthouse accessibility 100 on all 9 pages (automated, mobile emulation), **not tested with real or screen-reader users**. |
 

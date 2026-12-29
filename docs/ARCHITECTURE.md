@@ -52,7 +52,7 @@ flowchart LR
 
 ## App flow
 
-1. **Login / sign up** (`/api/auth/signup`, `/api/auth/login`) with a phone number or email and a password. The token is kept in `localStorage`; any 401 logs her out.
+1. **Try the demo** (`POST /api/auth/demo`) opens a private, filled-in copy of a fictional founder, deleted after a day. **Login / sign up** (`/api/auth/signup`, `/api/auth/login`) with a phone number or email and a password. The token is kept in `localStorage`; any 401 logs her out.
 2. **Dashboard** (`/`). Until the business is registered it shows only the register button.
 3. **Register** (`/register?mode=form|chat`). The form (`PUT /api/business/:fid`, draft or complete) and the chat (`/api/interview/...`) write the **same** `InterviewState.values`; switching continues from what is missing, and the form shows chat answers. Completing either builds the project file.
 4. **Sections:** `/schemes`, `/business`, `/growth`, `/practice`, `/profile`. The top bar has these plus the language switch and logout.
@@ -68,8 +68,8 @@ flowchart LR
 
 | Rule | Where |
 |---|---|
-| The LLM never does arithmetic or invents numbers | `backend/src/llm/numberValidator.ts` and `checked.ts`. Every LLM text (verdict explanation, audio summary, rehearsal feedback, check-in note, scheme answer) is validated against the engine's numbers. It is regenerated with the offending numbers named, then replaced by a deterministic template. |
-| No invented scheme rules | `backend/src/rag/answer.ts`. Answers must quote the retrieved text verbatim (at least 20 characters) and carry a citation. Below the relevance threshold the answer is "इस सवाल का जवाब योजना के दिशानिर्देशों में नहीं मिला; DIC कार्यालय से पूछें।" / "The scheme guidelines do not answer this question; please ask the DIC office." Hard eligibility checks run in the engine, before any LLM call. |
+| The AI never does arithmetic or invents numbers | Verdict, summary and scheme rules are written by code. `backend/src/llm/numberValidator.ts` and `checked.ts` check every remaining AI text against the engine's numbers; a failing text is regenerated, then replaced by a fixed one. |
+| No invented scheme rules | `backend/src/rag/answer.ts`: only checked rules or word-for-word quotes with a page. Otherwise she is told to ask the DIC office. Eligibility checks run in the engine, before any AI. |
 | Scheme values in one file | `backend/src/config/schemes.yaml`: each leaf is `{value, source, verified: false}`. Code reads values via `getConfig().v(...)`. |
 | Sample data is labelled | `SimulatedBadge` on sample quotations and the "add sample weeks" check-ins. The API responses carry `simulated: true`. |
 | Privacy and access | Passwords are scrypt-hashed; tokens are HS256 JWTs signed with `JWT_SECRET`. `requireOwnFounder` returns 403 for any founder id that is not hers. No Aadhaar, PAN or account fields exist. `DELETE /api/me` removes the account and every record and generated file. Quotation photos are not stored. |
@@ -102,6 +102,16 @@ flowchart LR
 4. Chunks and embeddings are stored in MongoDB.
 5. Search ranks them in Node by 0.6 × cosine similarity + 0.4 × keyword overlap. `VECTOR_STORE=atlas` switches to MongoDB Atlas `$vectorSearch`; that path is untested.
 
+**How a question is answered** (`answer.ts`, `context.ts`): the common questions (subsidy, pledging gold, land, family, waiting time, papers …) have checked rules, written by code with her own figures and the guideline page, and shown word for word. The AI only decides which rule or passage fits. Without AI, a keyword match does the same job, and a passage is quoted only if it clearly fits.
+
+## When the AI is slow or used up
+
+`llm/grok.ts` moves to the next model in `LLM_BACKUP_MODELS` when one is over its limit, and never waits more than a few seconds. If none is free, chat uses the rule-based reader, scheme questions use the keyword match, and practice shows the rule-based rating and tip. The verdict and summary do not need AI at all (`AI_REWRITES=false`).
+
+## Start-up
+
+The server opens its port first, so `/api/health` answers at once, then connects the database and loads the scheme documents.
+
 ## Ports
 
 All ports are read from the environment:
@@ -110,6 +120,6 @@ All ports are read from the environment:
 |---|---|---|
 | API | `API_PORT` | 8080 |
 | Vite | `FRONTEND_PORT` | 5173 (proxies `/api`) |
-
-Port 5000 is never used.
 | MongoDB | `MONGODB_PORT` | 27017 |
+
+Port 5000 is never used. On Render the API listens on `PORT`.
