@@ -77,7 +77,8 @@ export async function answerRehearsal(llm: LLMProvider | null, file: ProjectFile
   const questions = loadQuestions();
   const q = questions[state.index];
   const rating = rateAnswer(q, answer, keyFacts(file));
-  const comment = llm ? await commentOn(llm, pick(lang, q.hi, q.en), answer, rating, lang) : "";
+  // a clear answer gets no extra remark: the AI could find fault with what the rules accept
+  const comment = llm && rating.rating !== "clear" ? await commentOn(llm, pick(lang, q.hi, q.en), answer, rating, lang) : "";
   const feedback = { ...rating.tip, [lang]: `${comment} ${rating.tip[lang]}`.trim() } as Bi;
   const turn: RehearsalTurn = { qid: q.id, question: state.question ?? questionAt(state.index), answer, feedback, ...rating };
   state.turns.push(turn);

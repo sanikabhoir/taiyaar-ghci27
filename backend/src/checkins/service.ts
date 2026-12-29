@@ -138,7 +138,8 @@ export async function evaluateAndDescribe(
     repeated: advice.repeated,
     message: { [lang]: text, [other]: tpl(other) } as StoredCheckin["message"],
   });
-  if (!llm) return note(tpl(lang));
+  // The figures and their conditions ("if sales grow as planned") are said by code, unless rewriting is switched on.
+  if (!llm || !getSettings().aiRewrites) return note(tpl(lang));
   const out = await generateChecked({
     llm,
     lang,

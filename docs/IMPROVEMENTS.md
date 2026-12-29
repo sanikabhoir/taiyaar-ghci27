@@ -83,6 +83,13 @@ minutes, and as a senior engineer. Sorted by severity. Status: `open`, `fixed`, 
 | 39 | Hindi and English texts | Singular and plural, unit words, date format | fixed |
 | 40 | Top bar, Know your business | Small tap targets; the two columns of figures touched on a wide screen | fixed |
 
+## Cycle 3 (on the live site, with the real AI)
+
+| # | Severity | Where | Problem | Why it matters | Status |
+|---|---|---|---|---|---|
+| 42 | Major | Weekly check-in | The AI turned "if sales grow as planned, you keep …" into "you will keep …" | An estimate became a promise. The note is now written by code | fixed |
+| 43 | Minor | Practice | A clear answer was told "the amount is not clear", then "Right" | Confusing. The AI now comments only on answers that need work | fixed |
+
 ## Checked and left as it is
 
 | What | Why |

@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import request from "supertest";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../src/app.js";
 import { loadBenchmark, loadPersona } from "../../src/config/data.js";
 import { checkinParamsFromConfig, paramsFromConfig } from "../../src/config/engineParams.js";
@@ -15,6 +15,7 @@ import { evaluateAndDescribe, loadDemoSeries, pickAdvice, simulatedWeek } from "
 import { chosenEvaluation } from "../../src/outputs/facts.js";
 import { signUp } from "../helpers/auth.js";
 import { startTestDb, stopTestDb } from "../helpers/db.js";
+import { resetSettings } from "../../src/settings.js";
 
 const params = checkinParamsFromConfig();
 function fileFor(id: string): ProjectFileDoc {
@@ -113,6 +114,18 @@ describe("fixes", () => {
 
 describe("LLM wording is number-checked", () => {
   afterEach(() => overrideMock("checkin.fix", null));
+  it("by default the note is written by code: the AI cannot turn an estimate into a promise", async () => {
+    vi.stubEnv("AI_REWRITES", "false");
+    resetSettings();
+    try {
+      overrideMock("checkin.fix", () => "You will keep this money every month.");
+      const r = await evaluateAndDescribe(await getLLM(), meena, [simulatedWeek(meena, 1)], 1, "en");
+      expect(r.message.en).toMatch(/If sales grow as planned/);
+    } finally {
+      vi.unstubAllEnvs();
+      resetSettings();
+    }
+  });
   it("an invented number falls back to the template", async () => {
     overrideMock("checkin.fix", () => "हफ़्ता 1: आपकी बचत Rs 45,678 है।");
     const r = await evaluateAndDescribe(await getLLM(), meena, [simulatedWeek(meena, 1)], 1, "hi");

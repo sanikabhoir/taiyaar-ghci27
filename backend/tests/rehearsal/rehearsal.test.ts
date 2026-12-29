@@ -121,6 +121,14 @@ describe("rehearsal flow", () => {
     expect(good.feedback.en).toBe(`You did not tell the officer what you will make. ${good.tip.en}`);
     for (const bad of ["needs_detail. Say more.", "It is good that you earn 10 lakh."]) expect((await say(bad)).feedback.en).toBe(good.tip.en);
   });
+  it("a clear answer is never followed by an AI remark that finds fault with it", async () => {
+    overrideMock("rehearsal.feedback", () => "The amount is not clear.");
+    const s = startRehearsal();
+    for (const a of loadPersona("meena").rehearsal_answers!) await answerRehearsal(await getLLM(), meenaFile(), s, a, "en");
+    const clear = s.turns.filter((t) => t.rating === "clear");
+    expect(clear.length).toBeGreaterThan(0);
+    for (const t of clear) expect(t.feedback.en).toBe(t.tip.en);
+  });
   it("feedback in romanised Hindi is rejected in Hindi mode", async () => {
     overrideMock("rehearsal.feedback", () => "Thoda aur bataiye, kisht kaise bharengi.");
     const s = startRehearsal();
