@@ -10,11 +10,19 @@ services:
     buildCommand: npm ci --include=dev && npm run build -w backend
     startCommand: npm start
     healthCheckPath: /api/health
+    buildFilter: # text-only changes do not restart the API
+      ignoredPaths:
+        - README.md
+        - docs/**
+        - demo-video/**
     envVars:
       - key: NODE_VERSION
         value: "24"
       - key: NODE_ENV
         value: production
+      # Render looks for the open port on this address
+      - key: HOST
+        value: 0.0.0.0
       - key: TRUST_PROXY
         value: "true"
       - key: FRONTEND_URL
