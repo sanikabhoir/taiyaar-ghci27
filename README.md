@@ -1,6 +1,6 @@
 # Taiyaar | तैयार
 
-**Live demo:** _being deployed_ (the free server sleeps when idle, so the first visit may take about a minute to wake it up)
+**Live demo:** https://taiyaar-web.onrender.com (the free server sleeps when idle, so the first visit may take about a minute to wake it up)
 
 **Taiyaar is a voice-first co-founder that helps first-time founders borrow safely under PMEGP and Mudra, and grow.**
 
