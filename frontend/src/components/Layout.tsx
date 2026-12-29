@@ -38,7 +38,7 @@ export function LangSwitch() {
 
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useI18n();
-  const { signOut } = useSession();
+  const { signOut, me } = useSession();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -48,7 +48,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 bg-brand text-white shadow">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 pt-2">
-          <NavLink to="/" className="text-xl font-bold sm:text-2xl">
+          <NavLink to="/" className="flex min-h-11 items-center text-xl font-bold sm:text-2xl">
             {t("app.name")}
           </NavLink>
           <div className="flex items-center gap-2">
@@ -95,7 +95,15 @@ export function Layout({ children }: { children: ReactNode }) {
           </ul>
         </nav>
       </header>
-      <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4">{children}</main>
+      <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4">
+        {me?.demo && (
+          <p className="mb-3 text-sm text-ink/80" data-testid="demo-founder">
+            <span className="mr-2 inline-block rounded-md border-2 border-warn bg-amber-100 px-2 py-0.5 font-bold text-warn">{t("common.simulated")}</span>
+            {t("demo.founder")}
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

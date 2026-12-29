@@ -35,6 +35,9 @@ export function HoldToTalkButton({ onTranscript, transcribe = apiTranscribe, max
   const chunks = useRef<Blob[]>([]);
   const lastBlob = useRef<Blob | null>(null);
   const pressedAt = useRef(0);
+  /** She left the page, perhaps while the browser was still asking for the microphone. */
+  const gone = useRef(false);
+  const starting = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const upload = useCallback(
@@ -64,15 +67,17 @@ export function HoldToTalkButton({ onTranscript, transcribe = apiTranscribe, max
   }, []);
 
   const start = useCallback(async () => {
-    if (status === "recording" || status === "uploading") return;
+    if (starting.current || status === "recording" || status === "uploading") return;
     setError("");
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       setStatus("error");
       setError(t("voice.insecure"));
       return;
     }
+    starting.current = true;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (gone.current) return stream.getTracks().forEach((tr) => tr.stop());
       const type = ["audio/webm", "audio/ogg", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported?.(m));
       const rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
       chunks.current = [];
@@ -81,6 +86,7 @@ export function HoldToTalkButton({ onTranscript, transcribe = apiTranscribe, max
       };
       rec.onstop = () => {
         stream.getTracks().forEach((tr) => tr.stop());
+        if (gone.current) return; // the page was left: nothing is sent
         const blob = new Blob(chunks.current, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
         if (blob.size < 1000) {
           setStatus("error");
@@ -97,10 +103,18 @@ export function HoldToTalkButton({ onTranscript, transcribe = apiTranscribe, max
     } catch {
       setStatus("error");
       setError(t("voice.micDenied"));
+    } finally {
+      starting.current = false;
     }
   }, [maxSeconds, status, stop, t, upload]);
 
-  useEffect(() => () => stop(), [stop]);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      stop();
+    };
+  }, [stop]);
 
   const recording = status === "recording";
   return (

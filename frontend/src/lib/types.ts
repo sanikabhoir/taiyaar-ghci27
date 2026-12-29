@@ -29,6 +29,9 @@ export interface Facts {
   workingCapitalPct: number;
   /** A large part of the project: check it with the bank. */
   workingCapitalHigh: boolean;
+  /** PMEGP's limit (percent) and the rupees above it; null for Mudra. */
+  workingCapitalMaxPct?: number | null;
+  workingCapitalOver?: number;
   ownContribution: number;
   subsidy: number;
   /** What the bank lends (project cost minus her share). */

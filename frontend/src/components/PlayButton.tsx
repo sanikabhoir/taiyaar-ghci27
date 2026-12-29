@@ -12,6 +12,9 @@ interface Props {
   force?: boolean;
 }
 
+/** Stops whatever is being read aloud: only one voice at a time. */
+let stopOther: (() => void) | null = null;
+
 export function PlayButton(props: Props) {
   const { config } = useSession();
   if (!config.voiceEnabled && !props.force) return null;
@@ -24,31 +27,45 @@ function PlayButtonInner({ text, synthesize = apiSynthesize }: Props) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const url = useRef<string | null>(null);
 
+  /** Counts up when the text changes, the page is left or another button plays: a voice still loading is then dropped. */
+  const turn = useRef(0);
+
   useEffect(
     () => () => {
+      // new text or language, or the page is left: stop, and forget the old audio
+      turn.current += 1;
       audio.current?.pause();
       if (url.current) URL.revokeObjectURL(url.current);
+      url.current = null;
+      setStatus("idle");
     },
-    [],
+    [text, lang],
   );
-  useEffect(() => {
-    // new text or language: forget the old audio
-    if (url.current) URL.revokeObjectURL(url.current);
-    url.current = null;
-  }, [text, lang]);
 
   const play = async () => {
+    stopOther?.();
+    const mine = ++turn.current;
+    stopOther = () => {
+      if (turn.current !== mine) return;
+      turn.current += 1;
+      audio.current?.pause();
+      setStatus("idle");
+    };
     try {
       setStatus("loading");
-      if (!url.current) url.current = URL.createObjectURL(await synthesize(text, lang));
+      if (!url.current) {
+        const blob = await synthesize(text, lang);
+        if (turn.current !== mine) return;
+        url.current = URL.createObjectURL(blob);
+      }
       const a = audio.current ?? new Audio();
       audio.current = a;
       a.src = url.current;
       a.onended = () => setStatus("idle");
       await a.play();
-      setStatus("playing");
+      if (turn.current === mine) setStatus("playing");
     } catch {
-      setStatus("error");
+      if (turn.current === mine) setStatus("error");
     }
   };
 
@@ -56,6 +73,7 @@ function PlayButtonInner({ text, synthesize = apiSynthesize }: Props) {
   return (
     <button
       type="button"
+      disabled={status === "loading"}
       onClick={() => (status === "playing" ? (audio.current?.pause(), setStatus("idle")) : void play())}
       aria-label={label}
       className={`inline-flex min-h-11 items-center gap-1 rounded-xl border-2 px-3 text-sm font-semibold ${status === "error" ? "border-risk text-risk" : "border-brand text-brand"}`}

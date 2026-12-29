@@ -69,6 +69,7 @@ function CheckinSection() {
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
+  const [actFailed, setActFailed] = useState(false);
   const [asking, setAsking] = useState(false);
   const unitsBox = useRef<HTMLInputElement | null>(null);
   if (error) return <LoadError onRetry={reload} />;
@@ -102,9 +103,12 @@ function CheckinSection() {
   };
   const act = async (path: string, body?: unknown) => {
     setBusy(true);
+    setActFailed(false);
     try {
       await api.post(`/api/checkins/${fid}/${path}`, body);
       await reload();
+    } catch {
+      setActFailed(true);
     } finally {
       setBusy(false);
     }
@@ -214,6 +218,11 @@ function CheckinSection() {
           </Button>
         )}
       </div>
+      {actFailed && (
+        <p className="mt-2 font-semibold text-risk" role="alert">
+          {t("common.loadFailed")}
+        </p>
+      )}
       <ConfirmDialog
         open={asking}
         text={t("growth.resetConfirm")}
@@ -236,7 +245,7 @@ export function GrowthPage() {
   const g = useLoad<Growth>(me?.registered ? `/api/project/${fid}/growth` : null, { sameInAllLanguages: true });
   const p = useLoad<ProjectView>(me?.registered ? `/api/project/${fid}` : null);
   if (!me?.registered) return <NeedsRegistration />;
-  if (g.error) return <LoadError onRetry={g.reload} />;
+  if (g.error || p.error) return <LoadError onRetry={() => (g.reload(), p.reload())} />;
   if (!g.data || !p.data) return <Loading />;
   // the first months sell less (the plan's ramp-up): the cards show a normal month, and say from when
   const slow = p.data.rampUp?.length ?? 0;

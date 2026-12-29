@@ -12,6 +12,8 @@ export interface Me {
   draftStarted: boolean;
   verdict: "READY" | "READY_WITH_SMALLER_LOAN" | "NOT_YET" | null;
   plan: "full" | "suggested" | null;
+  /** The fictional "Try the demo" founder. */
+  demo?: boolean;
 }
 export interface AppConfig {
   voiceEnabled: boolean;
@@ -23,6 +25,8 @@ interface Session {
   me: Me | null;
   config: AppConfig;
   loading: boolean;
+  /** Her details could not be loaded (no network, server asleep): offer "try again", never an endless wait. */
+  failed: boolean;
   fid: string;
   signIn: (token: string, lang: Lang) => Promise<void>;
   signOut: () => void;
@@ -40,6 +44,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [config, setConfig] = useState<AppConfig>({ voiceEnabled: false, quotationPhotoEnabled: false });
   const [loading, setLoading] = useState<boolean>(() => Boolean(tokenStore.get()));
+  const [failed, setFailed] = useState(false);
 
   const signOut = useCallback(() => {
     tokenStore.set(null);
@@ -50,8 +55,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const loadMe = useCallback(async () => {
     if (!tokenStore.get()) return;
+    setFailed(false);
     try {
       setMe(await qc.fetchQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/api/me") }));
+    } catch (err) {
+      setFailed(true);
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -63,7 +72,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [qc, loadMe]);
 
   useEffect(() => {
-    qc.fetchQuery({ queryKey: ["config"], queryFn: () => api.get<AppConfig>("/api/config"), staleTime: Infinity }).then(setConfig).catch(() => {});
+    qc.fetchQuery({ queryKey: ["config"], queryFn: () => api.get<AppConfig>("/api/config"), staleTime: Infinity, retry: 3 }).then(setConfig).catch(() => {});
     const onLogout = () => signOut();
     window.addEventListener(LOGOUT_EVENT, onLogout);
     return () => window.removeEventListener(LOGOUT_EVENT, onLogout);
@@ -94,15 +103,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setLang(l);
       if (tokenStore.get()) {
         setMe((m) => (m ? { ...m, user: { ...m.user, lang: l } } : m));
-        void api.patch("/api/me", { lang: l }).catch(() => {});
+        void api
+          .patch("/api/me", { lang: l })
+          .then(() => (me?.demo ? refresh() : undefined)) // the demo founder's name is in the other script now
+          .catch(() => {});
       }
     },
-    [setLang],
+    [setLang, me?.demo, refresh],
   );
 
   const value = useMemo<Session>(
-    () => ({ token, me, config, loading, fid: me?.founder.id ?? "", signIn, signOut, refresh, changeLang }),
-    [token, me, config, loading, signIn, signOut, refresh, changeLang],
+    () => ({ token, me, config, loading, failed, fid: me?.founder.id ?? "", signIn, signOut, refresh, changeLang }),
+    [token, me, config, loading, failed, signIn, signOut, refresh, changeLang],
   );
   return (
     <QueryClientProvider client={qc}>

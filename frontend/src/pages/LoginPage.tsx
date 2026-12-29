@@ -6,6 +6,7 @@ import { Button, Field, inputClass, Notice } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { type Lang, type StringKey, useI18n } from "../lib/i18n";
 import { useSession } from "../lib/session";
+import { useServerWaking } from "../lib/useServerWaking";
 
 interface AuthReply {
   token: string;
@@ -29,6 +30,7 @@ export function LoginPage() {
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const waking = useServerWaking();
 
   if (token) return <Navigate to="/" replace />;
 
@@ -58,6 +60,21 @@ export function LoginPage() {
     }
   };
 
+  const tryDemo = async () => {
+    setBusy(true);
+    setErrors({});
+    try {
+      const r = await api.post<AuthReply>("/api/auth/demo", { lang });
+      await signIn(r.token, lang);
+      navigate("/", { replace: true });
+    } catch (err) {
+      const key = err instanceof ApiError ? ERRORS[err.code] : undefined;
+      setErrors({ demo: key ? t(key) : t("common.loadFailed") });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="min-h-dvh bg-paper">
       <header className="bg-brand text-white">
@@ -68,6 +85,18 @@ export function LoginPage() {
       </header>
       <main className="mx-auto max-w-md px-4 py-6">
         <p className="mb-5 text-lg">{t("login.tagline")}</p>
+        {waking && (
+          <div className="mb-5" data-testid="server-waking">
+            <Notice kind="info">{t("login.waking")}</Notice>
+          </div>
+        )}
+        <section className="mb-5 rounded-2xl border-2 border-brand bg-white p-4" data-testid="try-demo">
+          <Button className="w-full" onClick={() => void tryDemo()} disabled={busy}>
+            {busy ? t("common.loading") : t("login.tryDemo")}
+          </Button>
+          <p className="mt-2 text-sm text-ink/80">{t("login.tryDemoText")}</p>
+          {errors.demo && <Notice kind="risk">{errors.demo}</Notice>}
+        </section>
         <div data-testid="demo-note" className="mb-5">
           <Notice kind="warn">
             <strong>{t("login.demoTitle")}:</strong> {t("login.demoNote")}

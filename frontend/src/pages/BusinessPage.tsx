@@ -3,11 +3,12 @@ import { useState, useRef } from "react";
 import { PlayButton } from "../components/PlayButton";
 import { Button, Card, LoadError, Loading, NeedsRegistration, Notice, PageTitle, SimulatedBadge } from "../components/ui";
 import { api, ApiError, download } from "../lib/api";
-import { inr, inrP, num } from "../lib/format";
+import { day, inr, inrP, num } from "../lib/format";
 import { type StringKey, useI18n } from "../lib/i18n";
 import { useSession } from "../lib/session";
 import type { Comparison, ProjectView } from "../lib/types";
 import { selectOnFocus } from "../lib/selectOnFocus";
+import { shrinkPhoto } from "../lib/photo";
 import { useLoad } from "../lib/useLoad";
 import { headlineKind, unitFor, verdictHeadline } from "../lib/verdict";
 
@@ -38,7 +39,7 @@ function Figures({ p }: { p: ProjectView }) {
   ];
   return (
     <>
-      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-testid="figures">
+      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-x-8" data-testid="figures">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-3 border-b border-ink/10 py-2">
             <dt className="text-ink/80">{k}</dt>
@@ -51,7 +52,7 @@ function Figures({ p }: { p: ProjectView }) {
       )}
       {f.workingCapitalHigh && (
         <div className="mt-3" data-testid="wc-note">
-          <Notice kind="warn">{t("biz.wcNote", { pct: f.workingCapitalPct })}</Notice>
+          <Notice kind="warn">{f.workingCapitalMaxPct ? t("biz.wcLimit", { max: f.workingCapitalMaxPct, over: inr(f.workingCapitalOver ?? 0) }) : t("biz.wcNote", { pct: f.workingCapitalPct })}</Notice>
         </div>
       )}
     </>
@@ -80,14 +81,14 @@ function QuoteTable({ c }: { c: Comparison }) {
   const { t, pick } = useI18n();
   const quoted = c.matches.reduce((a, m) => a + (m.quoteP ?? 0), 0);
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[30rem] text-left text-base">
+    <div>
+      <table className="w-full text-left text-base">
         <thead>
           <tr className="border-b-2 border-ink/20">
             <th className="py-2 pr-2">{t("quote.colItem")}</th>
             <th className="py-2 pr-2 text-right">{t("quote.colPlan")}</th>
             <th className="py-2 pr-2 text-right">{t("quote.colQuote")}</th>
-            <th className="py-2">{t("quote.colShop")}</th>
+            <th className="hidden py-2 sm:table-cell">{t("quote.colShop")}</th>
           </tr>
         </thead>
         <tbody>
@@ -99,8 +100,10 @@ function QuoteTable({ c }: { c: Comparison }) {
                 <td className="py-2 pr-2 text-right">{inrP(m.planP)}</td>
                 <td className={`py-2 pr-2 text-right font-semibold ${m.quoteP === null ? "text-risk" : diff > m.planP * 0.05 ? "text-warn" : ""}`}>
                   {m.quoteP === null ? t("quote.notQuoted") : inrP(m.quoteP)}
+                  {/* phone: the shop goes under the price, so the table never needs sideways scrolling */}
+                  {m.source && <span className="block text-sm font-normal text-ink/70 sm:hidden">{m.source}</span>}
                 </td>
-                <td className="py-2">{m.source ?? ""}</td>
+                <td className="hidden py-2 sm:table-cell">{m.source ?? ""}</td>
               </tr>
             );
           })}
@@ -135,6 +138,7 @@ function Quotation({ p }: { p: ProjectView }) {
     photo_not_supported: "quote.photoOff",
     unsupported_image: "quote.badImage",
     photo_busy: "quote.photoBusy",
+    file_too_large: "quote.tooLarge",
     no_amounts: "quote.noAmounts",
   };
   /** Returns false if it failed. Her entries are kept either way (E19). */
@@ -174,10 +178,12 @@ function Quotation({ p }: { p: ProjectView }) {
     vendorBox.current?.focus();
   };
   const photo = (file: File) => {
-    const form = new FormData();
-    form.append("photo", file);
     setLastSample(null);
-    return run(() => api.upload(`/api/quotation/${fid}`, form));
+    return run(async () => {
+      const form = new FormData();
+      form.append("photo", await shrinkPhoto(file), "quotation.jpg");
+      return api.upload(`/api/quotation/${fid}`, form);
+    });
   };
   const sample = (s: PlanSample) => {
     setLastSample(s);
@@ -192,9 +198,13 @@ function Quotation({ p }: { p: ProjectView }) {
     <Card title={t("quote.title")} testId="quotation">
       <p className="mb-3">{t("quote.intro")}</p>
       {config.quotationPhotoEnabled ? (
-        <label className="mb-4 flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-brand px-4 text-lg font-bold text-brand">
-          {t("quote.photoButton")}
-          <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(e) => e.target.files?.[0] && void photo(e.target.files[0])} />
+        <label className="mb-4 flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-brand px-4 text-lg font-bold text-brand focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-blue-700">
+          {busy ? t("common.loading") : t("quote.photoButton")}
+          <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" disabled={busy} onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ""; // so the same photo can be chosen again
+            if (file) void photo(file);
+          }} />
         </label>
       ) : (
         <Notice kind="info">{t("quote.photoOff")}</Notice>
@@ -276,7 +286,7 @@ function Quotation({ p }: { p: ProjectView }) {
               <li key={q.id} className="flex items-center justify-between gap-2 rounded-xl bg-paper p-2">
                 <span>
                   {q.extraction.vendorName || t("quote.unnamed", { n: i + 1 })}
-                  {q.extraction.date && <span className="text-sm text-ink/70">{` · ${q.extraction.date}`}</span>}
+                  {q.extraction.date && <span className="text-sm text-ink/70">{` · ${day(q.extraction.date, lang)}`}</span>}
                   {q.sample && <span className="ml-2 text-sm font-semibold text-warn">{t("quote.sampleBadge")}</span>}
                 </span>
                 <Button variant="secondary" disabled={busy} className="min-h-11 px-3 text-base" aria-label={t("quote.remove", { name: q.extraction.vendorName || t("quote.unnamed", { n: i + 1 }) })} onClick={() => void remove(q.id)}>
@@ -315,18 +325,31 @@ function Downloads({ p }: { p: ProjectView }) {
   const { fid } = useSession();
   const [err, setErr] = useState("");
   const summary = useLoad<{ text: string }>(`/api/outputs/${fid}/summary`);
-  const get = (file: string, name: string) => download(`/api/outputs/${fid}/${file}`, `taiyaar-${name}-${lang}.pdf`).catch(() => setErr(t("common.loadFailed")));
+  const [busy, setBusy] = useState("");
+  const get = async (file: string, name: string) => {
+    setBusy(file);
+    setErr("");
+    try {
+      await download(`/api/outputs/${fid}/${file}`, `taiyaar-${name}-${lang}.pdf`);
+    } catch {
+      setErr(t("common.loadFailed"));
+    } finally {
+      setBusy("");
+    }
+  };
   return (
     <Card title={t("biz.downloads")} testId="downloads">
       {p.isSample && <SimulatedBadge />}
       <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-        <Button onClick={() => void get("report.pdf", "project-report")}>{t("biz.report")}</Button>
-        <Button variant="secondary" onClick={() => void get("brief.pdf", "handover-brief")}>
-          {t("biz.brief")}
+        <Button disabled={busy !== ""} onClick={() => void get("report.pdf", "project-report")}>
+          {busy === "report.pdf" ? t("biz.preparing") : t("biz.report")}
+        </Button>
+        <Button variant="secondary" disabled={busy !== ""} onClick={() => void get("brief.pdf", "handover-brief")}>
+          {busy === "brief.pdf" ? t("biz.preparing") : t("biz.brief")}
         </Button>
       </div>
       <p className="mt-2 text-sm text-ink/70">{t("biz.pdfNote")}</p>
-      {err && <p className="font-semibold text-risk">{err}</p>}
+      {err && <p className="font-semibold text-risk" role="alert">{err}</p>}
       {summary.data && (
         <div className="mt-4">
           <h3 className="font-bold">{t("biz.summary")}</h3>
@@ -344,13 +367,23 @@ export function BusinessPage() {
   const { t, pick } = useI18n();
   const { fid, me, refresh } = useSession();
   const { data: p, error, reload } = useLoad<ProjectView>(me?.registered ? `/api/project/${fid}` : null);
+  const [choosing, setChoosing] = useState(false);
+  const [planFailed, setPlanFailed] = useState(false);
   if (!me?.registered) return <NeedsRegistration />;
   if (error) return <LoadError onRetry={reload} />;
   if (!p) return <Loading />;
   const f = p.facts;
   const choose = async (plan: "full" | "suggested") => {
-    await api.post(`/api/project/${fid}/plan`, { plan });
-    await refresh(); // the project on this page is loaded again too
+    setChoosing(true);
+    setPlanFailed(false);
+    try {
+      await api.post(`/api/project/${fid}/plan`, { plan });
+      await refresh(); // the project on this page is loaded again too
+    } catch {
+      setPlanFailed(true);
+    } finally {
+      setChoosing(false);
+    }
   };
 
   return (
@@ -368,13 +401,18 @@ export function BusinessPage() {
           <div className="mt-4 flex flex-col gap-2">
             <p className="font-semibold">{t("biz.planChoice", { full: inr(f.fullLoan) })}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Button variant={p.plan === "suggested" ? "primary" : "secondary"} aria-pressed={p.plan === "suggested"} onClick={() => void choose("suggested")}>
+              <Button variant={p.plan === "suggested" ? "primary" : "secondary"} aria-pressed={p.plan === "suggested"} disabled={choosing} onClick={() => void choose("suggested")}>
                 {t("biz.planSmaller")}
               </Button>
-              <Button variant={p.plan === "full" ? "primary" : "secondary"} aria-pressed={p.plan === "full"} onClick={() => void choose("full")}>
+              <Button variant={p.plan === "full" ? "primary" : "secondary"} aria-pressed={p.plan === "full"} disabled={choosing} onClick={() => void choose("full")}>
                 {t("biz.planFull")}
               </Button>
             </div>
+            {planFailed && (
+              <p className="font-semibold text-risk" role="alert">
+                {t("common.loadFailed")}
+              </p>
+            )}
           </div>
         )}
       </Card>

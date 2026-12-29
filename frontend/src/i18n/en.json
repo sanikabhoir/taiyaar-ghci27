@@ -333,5 +333,21 @@
   "login.demoTitle": "Demo only",
   "login.demoNote": "This is a hackathon prototype. Please do not enter real personal details: use a made-up name, email and password.",
   "common.rateLimited": "Too many requests. Please wait a few minutes and try again.",
-  "common.dailyLimit": "The demo has reached its limit for today. Please try again tomorrow."
+  "common.dailyLimit": "The demo has reached its limit for today. Please try again tomorrow.",
+  "login.tryDemo": "Try the demo",
+  "login.tryDemoText": "No sign-up. Opens a made-up founder, Sunita, with a snack business already filled in. Your copy is deleted after a day.",
+  "login.waking": "The server was asleep and is starting up. This can take up to a minute the first time.",
+  "demo.founder": "Sunita is a made-up founder. You can change anything here.",
+  "profile.demoLogin": "Demo (no login)",
+  "facts.subsidyNone": "Government subsidy",
+  "facts.subsidyNoneValue": "None in this scheme",
+  "notice.title": "PMEGP: check before you apply",
+  "notice.checked": "We last looked on {date}.",
+  "notice.link": "Open the official PMEGP website",
+  "notice.mudraTitle": "Another way: a Mudra loan",
+  "notice.mudra": "For the same business: {category} loan of {loan}, your own share {own}, instalment about {emi} a month. Mudra has no subsidy. The bank decides.",
+  "schemes.disclaimerChecked": "The rules were compared with the official document linked above; your amounts are worked out by Taiyaar. Rules can change. The bank and the DIC make the final decision.",
+  "biz.wcLimit": "PMEGP allows at most {max}% of the project cost for working capital. Your plan is {over} above that, so the bank may lower it. Ask the branch.",
+  "biz.preparing": "Preparing…",
+  "quote.tooLarge": "This photo is too large. Take a smaller photo, or type the amounts."
 }

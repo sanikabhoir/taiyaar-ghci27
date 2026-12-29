@@ -116,7 +116,7 @@ export const inputClass = "min-h-12 w-full rounded-xl border-2 border-ink/40 bg-
 export function SimulatedBadge({ label }: { label?: string }) {
   const { t } = useI18n();
   return (
-    <span data-testid="simulated-badge" className="inline-block rounded-md border-2 border-warn bg-amber-100 px-2 py-0.5 text-sm font-bold text-warn">
+    <span data-testid="simulated-badge" className="inline-block self-start rounded-md border-2 border-warn bg-amber-100 px-2 py-0.5 text-sm font-bold text-warn">
       {label ?? t("common.simulated")}
     </span>
   );

@@ -57,7 +57,7 @@ function Registered() {
         <SectionCard to="/practice" testId="card-practice" title={t("nav.practice")} text={t("dash.practiceText")} />
       </div>
       <p className="mt-4">
-        <Link to="/register?mode=form" className="font-semibold text-brand underline">
+        <Link to="/register?mode=form" className="inline-flex min-h-11 items-center font-semibold text-brand underline">
           {t("dash.editBusiness")}
         </Link>
       </p>

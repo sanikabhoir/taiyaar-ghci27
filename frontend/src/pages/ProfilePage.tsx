@@ -5,6 +5,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Button, Card, Notice, PageTitle } from "../components/ui";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { papers } from "../lib/papers";
 import { useSession } from "../lib/session";
 
 export function ProfilePage() {
@@ -17,6 +18,7 @@ export function ProfilePage() {
     setAsking(false);
     try {
       await api.del("/api/me");
+      if (me) papers.clear(me.founder.id);
       signOut();
       navigate("/login");
     } catch {
@@ -36,7 +38,7 @@ export function ProfilePage() {
           )}
           <div>
             <dt className="text-sm text-ink/70">{t("profile.login")}</dt>
-            <dd className="text-lg font-semibold">{me?.user.email ?? me?.user.phone}</dd>
+            <dd className="text-lg font-semibold">{me?.demo ? t("profile.demoLogin") : (me?.user.email ?? me?.user.phone)}</dd>
           </div>
         </dl>
         <Link

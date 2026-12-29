@@ -25,6 +25,7 @@ export function PracticePage() {
   const { data, error, reload, setData } = useLoad<View>(me?.registered ? `/api/rehearsal/${fid}` : null);
   const [busy, setBusy] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
+  const [failed, setFailed] = useState(false);
   if (!me?.registered) return <NeedsRegistration />;
   if (error) return <LoadError onRetry={reload} />;
   if (!data) return <Loading />;
@@ -45,9 +46,12 @@ export function PracticePage() {
   };
   const restart = async () => {
     setBusy(true);
+    setFailed(false);
     try {
       await api.post(`/api/rehearsal/${fid}/restart`);
       setData(await api.post<View>(`/api/rehearsal/${fid}/start`));
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -63,6 +67,11 @@ export function PracticePage() {
           <Button onClick={() => void call("start")} disabled={busy}>
             {t("practice.start")}
           </Button>
+          {sendFailed && (
+            <p className="mt-2 font-semibold text-risk" role="alert">
+              {t("common.loadFailed")}
+            </p>
+          )}
         </Card>
       ) : (
         <>
@@ -99,6 +108,11 @@ export function PracticePage() {
                 <Button className="mt-4" onClick={() => void restart()} disabled={busy}>
                   {t("practice.again")}
                 </Button>
+                {failed && (
+                  <p className="mt-2 font-semibold text-risk" role="alert">
+                    {t("common.loadFailed")}
+                  </p>
+                )}
               </Card>
             )
           ) : (

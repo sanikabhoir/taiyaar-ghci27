@@ -10,7 +10,12 @@
     <title>Taiyaar | तैयार</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- shown at once, before the script has loaded (slow phones, slow network); React replaces it -->
+    <div id="root">
+      <div style="background: #8a1c4a; color: #fff; padding: 16px 12px; font: 700 22px system-ui, sans-serif">तैयार</div>
+      <p style="padding: 16px 12px; font: 18px system-ui, sans-serif">खुल रहा है… / Loading…</p>
+      <noscript><p style="padding: 0 12px; font: 18px system-ui, sans-serif">इस ऐप के लिए JavaScript चालू करें। / Please turn on JavaScript.</p></noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

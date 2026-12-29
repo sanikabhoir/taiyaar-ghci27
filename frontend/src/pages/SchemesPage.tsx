@@ -2,14 +2,41 @@
 import { useRef, useState } from "react";
 import { Button, Card, LoadError, Loading, NeedsRegistration, Notice, PageTitle } from "../components/ui";
 import { PlayButton } from "../components/PlayButton";
+import { SchemeNotice, type SchemeNoticeData } from "../components/SchemeNotice";
 import { api, ApiError } from "../lib/api";
 import { inr } from "../lib/format";
 import { type StringKey, useI18n } from "../lib/i18n";
+import { papers } from "../lib/papers";
 import { useSession } from "../lib/session";
 import type { EligibilityCheck, ProjectView } from "../lib/types";
 import { useLoad } from "../lib/useLoad";
 
+/** The papers she has ticked, kept on this phone only. */
+function Papers({ list }: { list: ChecklistData["checklist"] }) {
+  const { pick } = useI18n();
+  const { fid } = useSession();
+  const [ticked, setTicked] = useState(() => papers.get(fid));
+  const toggle = (id: string) => {
+    const next = ticked.includes(id) ? ticked.filter((x) => x !== id) : [...ticked, id];
+    setTicked(next);
+    papers.set(fid, next);
+  };
+  return (
+    <ul className="flex flex-col gap-1">
+      {list.map((d) => (
+        <li key={d.id}>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
+            <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer accent-brand" checked={ticked.includes(d.id)} onChange={() => toggle(d.id)} />
+            <span>{pick(d.hi, d.en)}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface ChecklistData {
+  notice?: SchemeNoticeData | null;
   checklist: Array<{ id: string; hi: string; en: string }>;
   todo: Array<{ id: string; whereHi: string; whereEn: string; sayHi: string; sayEn: string; carry: Array<{ id: string; hi: string; en: string }> }>;
 }
@@ -27,7 +54,7 @@ interface Answer {
   answer: string;
   crossLanguage: boolean;
   scheme: "pmegp" | "mudra" | "fssai" | null;
-  source: "guideline" | "settings" | "none";
+  source: "guideline" | "checked" | "settings" | "none";
   citations: Citation[];
   eligibility: EligibilityCheck[] | null;
 }
@@ -35,6 +62,9 @@ interface Answer {
 const isDevanagari = (s: string) => /[\u0900-\u097F]/.test(s);
 /** Sections are shown only in the page's own script (an English heading never appears in Hindi mode). */
 const sectionsIn = (c: Citation, lang: "hi" | "en") => c.sections.filter((x) => (lang === "hi" ? isDevanagari(x) && !/[A-Za-z]{4,}/.test(x) : !isDevanagari(x)));
+
+/** The official document, opened at the first page cited (PDFs only). */
+const linkOf = (c: Citation) => (!c.sourceUrl.startsWith("http") ? undefined : c.sourceUrl.endsWith(".pdf") && c.pages.length ? `${c.sourceUrl}#page=${c.pages[0]}` : c.sourceUrl);
 
 function Eligibility({ checks }: { checks: EligibilityCheck[] }) {
   const { t, pick } = useI18n();
@@ -110,7 +140,7 @@ function Ask() {
             {a.question}
           </p>
           {a.scheme && <p className="font-semibold" data-testid="scheme-about">{t("schemes.about", { scheme: t(`scheme.${a.scheme}` as StringKey) })}</p>}
-          <Notice kind={a.found && a.source === "guideline" ? "info" : "warn"}>
+          <Notice kind={a.found && (a.source === "guideline" || a.source === "checked") ? "info" : "warn"}>
             <p className="text-lg">{a.answer}</p>
           </Notice>
           <PlayButton text={a.answer} />
@@ -129,7 +159,7 @@ function Ask() {
                     );
                   return (
                     <li key={c.docId}>
-                      <a href={c.sourceUrl.startsWith("http") ? c.sourceUrl : undefined} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+                      <a href={linkOf(c)} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
                         {pick(c.docTitleHi, c.docTitle)}
                       </a>
                       {secs.length > 0 && <span>{` · ${t("schemes.section")}: ${secs.join("; ")}`}</span>}
@@ -142,7 +172,7 @@ function Ask() {
             </div>
           )}
           <p className="text-sm text-ink/70" data-testid="scheme-footer">
-            {t(a.source === "settings" ? "schemes.disclaimerSettings" : a.source === "guideline" ? "schemes.disclaimer" : "schemes.disclaimerNone")}
+            {t(a.source === "checked" ? "schemes.disclaimerChecked" : a.source === "settings" ? "schemes.disclaimerSettings" : a.source === "guideline" ? "schemes.disclaimer" : "schemes.disclaimerNone")}
           </p>
         </div>
       )}
@@ -172,7 +202,7 @@ export function SchemesPage() {
         <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
           {[
             [t("facts.projectCost"), inr(f.projectCost)],
-            [t("facts.subsidy", { years: f.subsidyLockInYears }), inr(f.subsidy)],
+            f.subsidy > 0 ? [t("facts.subsidy", { years: f.subsidyLockInYears }), inr(f.subsidy)] : [t("facts.subsidyNone"), t("facts.subsidyNoneValue")],
             [t("facts.ownContribution"), inr(f.ownContribution)],
             [t("facts.loan"), inr(f.loan)],
           ].map(([k, v]) => (
@@ -184,20 +214,12 @@ export function SchemesPage() {
         </dl>
         {f.subsidy > 0 && <p className="mt-2 text-sm text-ink/70">{t("schemes.subsidyNote")}</p>}
       </Card>
+      {lists.data.notice && <SchemeNotice notice={lists.data.notice} />}
       <Card title={t("schemes.eligibility")}>
         <Eligibility checks={checks} />
       </Card>
       <Card title={t("schemes.documents")} testId="documents">
-        <ul className="flex flex-col gap-2">
-          {lists.data.checklist.map((d) => (
-            <li key={d.id}>
-              <label className="flex items-start gap-3">
-                <input type="checkbox" className="mt-1 h-6 w-6" />
-                <span>{pick(d.hi, d.en)}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
+        <Papers list={lists.data.checklist} />
         <p className="mt-2 text-sm text-ink/70">{t("schemes.noIdNumbers")}</p>
       </Card>
       <Card title={t("schemes.todo")} testId="todo">
