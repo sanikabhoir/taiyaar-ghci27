@@ -94,8 +94,9 @@ describe("answers stay on the recommended scheme", () => {
       context: meenaCtx({ recommended: "mudra", eligible: ["mudra"], mudraCategory: "kishore" }),
     });
     expect(r.scheme).toBe("mudra");
-    expect(r.source).toBe("guideline");
-    expect(r.found).toBe(true);
+    expect(r.source).toBe("checked"); // the limits were compared with the Mudra page
+    expect(r.citations[0].docId).toBe("mudra_faq");
+    expect(r.answer).toContain("₹5,00,000");
   });
 });
 

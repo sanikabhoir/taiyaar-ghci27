@@ -63,18 +63,23 @@ export function searchSmallerLoan(
 /** The late-start risk in words. Numbers come from the stress test. */
 export function delayReason(d: StressDelay): Reason {
   const firstShort = d.months.findIndex((m) => m.cashP < 0) + 1;
-  const pay = d.interestOnly ? { en: "rent, electricity and interest-only loan payments", hi: "किराया, बिजली और सिर्फ़ ब्याज की किस्त" } : { en: "rent, electricity and the instalments", hi: "किराया, बिजली और किस्तें" };
+  const pay = d.interestOnly ? { en: "rent, electricity and interest-only payments", hi: "किराया, बिजली और सिर्फ़ ब्याज की किस्त" } : { en: "rent, electricity and instalments", hi: "किराया, बिजली और किस्तें" };
   return {
     code: "stress_delay",
     rank: 8,
-    textEn: `If work starts ${d.delayMonths} months late, ${pay.en} (${formatInr(d.totalDueP)}) and the slow first months cost more than the working money you have for this: ${formatInr(d.bufferP)}, which is what is left of ${formatInr(d.workingCapitalP)} after the first month's raw material (${formatInr(d.keptForMaterialP)}). Money runs short in month ${firstShort}.`,
-    textHi: `अगर काम ${d.delayMonths} महीने देर से शुरू हो, तो ${pay.hi} (${formatInr(d.totalDueP)}) और शुरू के धीमे महीनों का ख़र्च इसके लिए बचे पैसे से ज़्यादा है। आपके ${formatInr(d.workingCapitalP)} के कामकाजी पैसे में से पहले महीने का कच्चा माल (${formatInr(d.keptForMaterialP)}) निकालकर ${formatInr(d.bufferP)} बचते हैं। महीना ${firstShort} में पैसे कम पड़ेंगे।`,
+    textEn: `If work starts ${d.delayMonths} months late, money runs short in month ${firstShort}. In that time ${pay.en} cost ${formatInr(d.totalDueP)}, and sales are slow at first. Of your working money (${formatInr(d.workingCapitalP)}), ${formatInr(d.keptForMaterialP)} is for the first month's raw material, so ${formatInr(d.bufferP)} is left for this.`,
+    textHi: `अगर काम ${d.delayMonths} महीने देर से शुरू हो, तो महीने ${firstShort} में पैसे कम पड़ेंगे। इस बीच ${pay.hi} में ${formatInr(d.totalDueP)} लगेंगे, और शुरू में बिक्री भी कम रहती है। चालू ख़र्च के ${formatInr(d.workingCapitalP)} में से पहले महीने का कच्चा माल (${formatInr(d.keptForMaterialP)}) निकालकर इसके लिए ${formatInr(d.bufferP)} बचते हैं।`,
     fixEn: "Keep some savings aside for the first months, or ask the bank for a longer period of interest-only payments.",
     fixHi: "शुरू के महीनों के लिए कुछ बचत अलग रखें, या बैंक से कहें कि सिर्फ़ ब्याज वाले महीने थोड़े और बढ़ा दे।",
   };
 }
 
 const fmtUnits = (n: number | null) => (n === null ? "-" : groupIndian(Math.ceil(n)));
+
+const monthly = (surplusP: number) =>
+  surplusP < 0
+    ? { en: `your costs are ${formatInr(-surplusP)} a month more than your earnings`, hi: `महीने का ख़र्च कमाई से ${formatInr(-surplusP)} ज़्यादा है` }
+    : { en: `after all costs you keep ${formatInr(surplusP)} a month`, hi: `सारे ख़र्च निकालकर महीने में ${formatInr(surplusP)} बचते हैं` };
 
 /** Up to three ranked reasons, each with a concrete fix. Numbers come only from the evaluation. */
 export function buildReasons(input: ProjectInput, params: EngineParams, ev: Evaluation, capped: boolean): Reason[] {
@@ -91,12 +96,16 @@ export function buildReasons(input: ProjectInput, params: EngineParams, ev: Eval
           ? "Wait until the minimum age, or apply through an eligible family member who will run the business."
           : c.id === "excluded_activity"
             ? "Choose an activity that is not on the negative list, or ask the DIC about other schemes."
+            : c.id === "no_equipment" || c.id === "nothing_to_borrow"
+              ? "Add the machines and equipment you will buy, with their prices."
             : "Reduce the project size to fit the scheme limit.",
       fixHi:
         c.id === "min_age"
           ? "न्यूनतम उम्र होने तक रुकें, या परिवार की किसी योग्य सदस्य के नाम से आवेदन करें जो कारोबार चलाएगी।"
           : c.id === "excluded_activity"
             ? "ऐसा काम चुनें जो मना किए गए कामों की सूची में न हो, या DIC से दूसरी योजनाओं के बारे में पूछें।"
+            : c.id === "no_equipment" || c.id === "nothing_to_borrow"
+              ? "जो मशीन और सामान ख़रीदेंगी, उन्हें दाम के साथ जोड़ें।"
             : "परियोजना छोटी करें ताकि वह योजना की सीमा में आ जाए।",
     });
   }
@@ -134,10 +143,11 @@ export function buildReasons(input: ProjectInput, params: EngineParams, ev: Eval
     out.push({
       code: "dscr_low",
       rank: 6,
-      textEn: `Profit is too thin for the loan: lowest yearly DSCR is ${p.dscrMin ?? "-"} (needs ${params.verdict.minDscr}).`,
-      textHi: `लोन के हिसाब से मुनाफ़ा कम है: सबसे कम साल का DSCR ${p.dscrMin ?? "-"} है (चाहिए ${params.verdict.minDscr})।`,
-      fixEn: `To cover costs and the EMI of ${formatInr(p.emiP)} you need about ${fmtUnits(p.unitsForCostsAndEmiPerDay)} sales a day; take a smaller loan or raise sales.`,
-      fixHi: `ख़र्च और ${formatInr(p.emiP)} की EMI भरने के लिए रोज़ लगभग ${fmtUnits(p.unitsForCostsAndEmiPerDay)} बिक्री चाहिए; छोटा लोन लें या बिक्री बढ़ाएँ।`,
+      // plain words: she reads this; the bank's ratio (DSCR) is in the PDF tables
+      textEn: `Profit is too thin for the loan: ${monthly(p.operatingProfitMonthlyP).en}, and the instalment is ${formatInr(p.emiP)}.`,
+      textHi: `लोन के हिसाब से मुनाफ़ा कम है: ${monthly(p.operatingProfitMonthlyP).hi}, और किस्त ${formatInr(p.emiP)} की है।`,
+      fixEn: `To cover costs and the instalment of ${formatInr(p.emiP)} you need about ${fmtUnits(p.unitsForCostsAndEmiPerDay)} sales a day; take a smaller loan or raise sales.`,
+      fixHi: `ख़र्च और ${formatInr(p.emiP)} की किस्त भरने के लिए रोज़ लगभग ${fmtUnits(p.unitsForCostsAndEmiPerDay)} बिक्री चाहिए; छोटा लोन लें या बिक्री बढ़ाएँ।`,
     });
   }
   if (!ev.checks.stressCoversEmi) {
@@ -145,8 +155,8 @@ export function buildReasons(input: ProjectInput, params: EngineParams, ev: Eval
     out.push({
       code: "stress_sales",
       rank: 7,
-      textEn: `If sales fall by ${Math.round(s.salesDrop * 100)}%, monthly profit (${formatInr(s.operatingProfitMonthlyP)}) does not cover the EMI (${formatInr(s.emiP)}).`,
-      textHi: `अगर बिक्री ${Math.round(s.salesDrop * 100)}% गिर जाए, तो महीने का मुनाफ़ा (${formatInr(s.operatingProfitMonthlyP)}) EMI (${formatInr(s.emiP)}) नहीं भर पाएगा।`,
+      textEn: `If sales fall by ${Math.round(s.salesDrop * 100)}%, ${monthly(s.operatingProfitMonthlyP).en}. That does not cover the instalment (${formatInr(s.emiP)}).`,
+      textHi: `अगर बिक्री ${Math.round(s.salesDrop * 100)}% गिर जाए, तो ${monthly(s.operatingProfitMonthlyP).hi}। इससे किस्त (${formatInr(s.emiP)}) नहीं भर पाएगी।`,
       fixEn: `Keep a cushion of at least ${formatInr(s.monthlyShortfallP)} a month, or borrow less.`,
       fixHi: `हर महीने कम से कम ${formatInr(s.monthlyShortfallP)} की बचत अलग रखें, या कम लोन लें।`,
     });
@@ -163,7 +173,7 @@ export function evaluateProject(input: ProjectInput, params: EngineParams, bench
   const edpTraining =
     input.scheme === "pmegp" && params.pmegp.edpMandatory
       ? {
-          required: true,
+          required: full.plan.means.projectCostP > toPaise(params.pmegp.edpOptionalMaxRupees),
           course:
             full.plan.means.projectCostP <= toPaise(params.pmegp.edpShortCourseMaxRupees)
               ? ("short" as const)

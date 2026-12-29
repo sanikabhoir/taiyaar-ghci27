@@ -29,8 +29,11 @@ export function paramsFromConfig(cfg: SchemeConfig = getConfig()): EngineParams 
       },
       minAge: v("pmegp.min_age"),
       edpMandatory: v<boolean>("pmegp.edp_training.mandatory"),
+      edpOptionalMaxRupees: v("pmegp.edp_training.optional_max_project_cost"),
+      class8AboveRupees: { manufacturing: v("pmegp.class8_above_project_cost.manufacturing"), service: v("pmegp.class8_above_project_cost.service") },
+      workingCapitalMaxShare: { manufacturing: v("pmegp.working_capital_max_share.manufacturing"), service: v("pmegp.working_capital_max_share.service") },
       edpShortCourseMaxRupees: v("pmegp.edp_training.short_course_max_project_cost"),
-      excludedActivities: v<string[]>("pmegp.excluded_activities"),
+      excludedActivities: [...v<string[]>("pmegp.excluded_activities"), ...v<string[]>("pmegp.excluded_activities_hi")],
       subsidyLockInYears: v("pmegp.subsidy_lock_in_years"),
     },
     mudra: {

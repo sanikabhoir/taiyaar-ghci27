@@ -8,12 +8,14 @@ documents:
     url: "https://www.mudra.org.in/faq"
     official: true
     downloaded: "2026-12-17"
-  - file: pmegp_guidelines.pdf
+  # The text of the scanned official PDF, page by page (see README.md for how it was made).
+  - file: pmegp_guidelines.txt
     id: pmegp_guidelines
-    title: "PMEGP Guidelines (KVIC)"
-    title_hi: "PMEGP दिशानिर्देश (KVIC)"
-    url: "https://www.kviconline.gov.in/pmegp/"
+    title: "PMEGP Guidelines (Ministry of MSME, 7 December 2023)"
+    title_hi: "PMEGP दिशानिर्देश (सरकारी दस्तावेज़, 7 दिसंबर 2023)"
+    url: "https://pmegp.msme.gov.in/Documents/UserManual/Revisedguidelines07.12.2023.pdf"
     official: true
+    downloaded: "2026-12-30"
   - file: pmegp_faq.pdf
     id: pmegp_faq
     title: "PMEGP FAQ (KVIC)"

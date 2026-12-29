@@ -18,6 +18,8 @@ export interface StoredChunk {
   text: string;
   embedding: number[];
   embeddingModel: string;
+  /** Version of the source file these chunks were made from. */
+  contentHash?: string;
 }
 
 export interface Hit {
@@ -35,6 +37,8 @@ export interface VectorStore {
   /** Documents that have chunks in the store. */
   docIds(): Promise<string[]>;
   models(): Promise<string[]>;
+  /** docId -> "embedding model|version of the file" of what is stored. */
+  versions(): Promise<Record<string, string>>;
 }
 
 const STOP = new Set("ka ki ke kya hai hain mein me se ko kitna kitne kitni kaise kab kaun the a an of to in is for and or what how which are be on by with this that kya hai kaun koi liye kar sakta sakti hoon main mujhe chahiye".split(" ").concat("क्या है हैं में के की का को से लिए कोई कौन सी सा होता होती होते करनी करना कर सकता सकती चाहिए और या मैं मुझे यह वह".split(" ")));
@@ -91,6 +95,14 @@ export class LocalCosineStore implements VectorStore {
 
   async docIds() {
     return [...new Set((await this.all()).map((c) => c.docId))];
+  }
+
+  async versions() {
+    const rows = await SchemeChunk.aggregate<{ _id: string; v: string }>([
+      { $match: this.own },
+      { $group: { _id: "$docId", v: { $max: { $concat: ["$embeddingModel", "|", { $ifNull: ["$contentHash", ""] }] } } } },
+    ]);
+    return Object.fromEntries(rows.map((r) => [r._id, r.v]));
   }
 
   async models() {

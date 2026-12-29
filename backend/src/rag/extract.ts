@@ -28,6 +28,14 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
+/** Text of a scanned PDF, saved with "=== PAGE n" before each page. */
+export function textPages(text: string): PageText[] {
+  const parts = text.split(/^=== PAGE (\d+)[^\n]*\n/m);
+  const pages: PageText[] = [];
+  for (let i = 1; i < parts.length; i += 2) pages.push({ page: Number(parts[i]), text: parts[i + 1] });
+  return pages;
+}
+
 export function htmlPages(html: string): PageText[] {
   return [{ page: null, text: htmlToText(html) }];
 }

@@ -7,6 +7,9 @@ interface DocItem {
   hi: string;
   en: string;
   only_special?: boolean;
+  only_rural?: boolean;
+  /** "small": the training is not compulsory for this project cost; "large": it is. */
+  project?: "small" | "large";
 }
 
 interface TodoStep {
@@ -46,6 +49,8 @@ export function buildChecklist(input: ProjectInput, result: ProjectResult, cfg: 
   for (const g of groups) {
     for (const d of cfg.v<DocItem[]>(g)) {
       if (d.only_special && !reserved) continue;
+      if (d.only_rural && input.area !== "rural") continue;
+      if (d.project && d.project !== (result.edpTraining?.required === false ? "small" : "large")) continue;
       items.push({ id: d.id, hi: d.hi, en: d.en, source: cfg.source(g) });
     }
   }
@@ -73,5 +78,5 @@ export function configRules(scheme: "pmegp" | "mudra", cfg: SchemeConfig = getCo
     scheme === "pmegp"
       ? ["pmegp.min_age", "pmegp.max_project_cost.manufacturing", "pmegp.max_project_cost.service", "pmegp.edp_training.mandatory"]
       : ["mudra.min_age", "mudra.categories.shishu.max_loan", "mudra.categories.kishore.max_loan", "mudra.categories.tarun.max_loan", "mudra.categories.tarun_plus.max_loan"];
-  return rows.map((p) => ({ param: p, value: cfg.v<unknown>(p), source: cfg.source(p), verified: false }));
+  return rows.map((p) => ({ param: p, value: cfg.v<unknown>(p), source: cfg.source(p), page: cfg.checked(p)?.page ?? null, verified: cfg.leaf(p).verified }));
 }

@@ -86,9 +86,15 @@ export function meansOfFinance(projectCostP: Paise, input: ProjectInput, params:
 }
 
 export function mudraCategory(loanP: Paise, params: EngineParams): string | null {
-  const rupees = loanP / 100;
-  for (const c of params.mudra.categories) if (rupees >= c.minRupees && rupees <= c.maxRupees) return c.id;
-  return null;
+  // the categories join up ("above 50,000 and up to 5 lakh"), so ₹50,000.40 is already the next one
+  return params.mudra.categories.find((c) => loanP <= toPaise(c.maxRupees))?.id ?? null;
+}
+
+/** PMEGP: working capital may be at most `maxShare` of the project cost. With the same equipment, that allows capex x share / (1 - share). */
+export function pmegpWorkingCapitalLimit(input: ProjectInput, params: EngineParams, capexP: Paise, workingCapitalP: Paise): { maxShare: number; overP: Paise } {
+  const maxShare = params.pmegp.workingCapitalMaxShare[input.sector];
+  const allowedP = Math.floor((capexP * maxShare) / (1 - maxShare));
+  return { maxShare, overP: Math.max(0, workingCapitalP - allowedP) };
 }
 
 /** Share of expected sales in month m (1-based) of a new business. */
@@ -208,6 +214,7 @@ export function buildPlan(input: ProjectInput, params: EngineParams, capexScale 
     workingCapitalMonths: a.workingCapitalMonths,
     means,
     mudraCategory: input.scheme === "mudra" ? mudraCategory(means.loanP, params) : null,
+    workingCapitalLimit: input.scheme === "pmegp" ? pmegpWorkingCapitalLimit(input, params, capexP, workingCapitalP) : null,
     interestRatePa: a.interestRatePa,
     tenureMonths: a.tenureMonths,
     moratoriumMonths: a.moratoriumType === "none" ? 0 : a.moratoriumMonths,

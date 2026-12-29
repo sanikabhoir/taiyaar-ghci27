@@ -23,6 +23,12 @@ export interface EngineParams {
     maxProjectCostRupees: { manufacturing: number; service: number };
     minAge: number;
     edpMandatory: boolean;
+    /** Up to this project cost the guideline does not make the training compulsory. */
+    edpOptionalMaxRupees: number;
+    /** Above this project cost she must have passed class 8. */
+    class8AboveRupees: { manufacturing: number; service: number };
+    /** Largest share of the project cost that may be working capital. */
+    workingCapitalMaxShare: { manufacturing: number; service: number };
     edpShortCourseMaxRupees: number;
     excludedActivities: string[];
     /** Years the bank holds the margin money before adjusting it against the loan. */

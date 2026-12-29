@@ -14,6 +14,8 @@ export interface Leaf<T = unknown> {
   value: T;
   source: string;
   verified: boolean;
+  /** Compared with the scheme's official document in data/schemes: the PDF page (null for a web page), and words found on it. Not a sign-off. */
+  checked?: { page: number | null; quote: string };
 }
 
 const isLeaf = (n: unknown): n is Leaf =>
@@ -39,10 +41,20 @@ export class SchemeConfig {
     return n.value as T;
   }
 
-  source(p: string): string {
+  leaf(p: string): Leaf {
     const n = this.node(p);
     if (!isLeaf(n)) throw new Error(`'${p}' is a group, not a parameter`);
-    return n.source;
+    return n;
+  }
+
+  source(p: string): string {
+    return this.leaf(p).source;
+  }
+
+  /** The page of the official document this value was compared with, if it was. */
+  checked(p: string): Leaf["checked"] | null {
+    const n = this.node(p);
+    return isLeaf(n) ? (n.checked ?? null) : null;
   }
 
   leaves(): Array<[string, Leaf]> {

@@ -187,8 +187,8 @@ describe("ingest all + ensureIngested", () => {
     await clearTestDb();
     const s = new LocalCosineStore();
     const report = await ingestAll(undefined, embedder, s);
-    expect(report.ingested.map((d) => d.id)).toEqual(["mudra_faq"]);
-    expect(report.missing).toEqual(expect.arrayContaining(["pmegp_guidelines.pdf", "fssai_registration_guidance.pdf"]));
+    expect(report.ingested.map((d) => d.id)).toEqual(["mudra_faq", "pmegp_guidelines"]);
+    expect(report.missing).toEqual(expect.arrayContaining(["pmegp_faq.pdf", "fssai_registration_guidance.pdf"]));
     expect(await ensureIngested(embedder, s)).toBeNull();
     expect(await ensureIngested({ name: "other-model", embed: embedder.embed.bind(embedder) }, s)).not.toBeNull();
     expect(listSources("/nonexistent")).toEqual([]);
@@ -225,7 +225,7 @@ describe("checklist and to-do list come from config", () => {
     const ids = buildChecklist(input, result).map((c) => c.id);
     expect(ids).toEqual(expect.arrayContaining(["fssai", "edp_training", "udyam", "quotations", "address_proof", "caste_certificate"]));
     const todo = buildTodo(input, result).map((t) => t.id);
-    expect(todo).toEqual(["udyam", "fssai", "quotations", "pmegp_apply", "edp"]);
+    expect(todo).toEqual(["fssai", "quotations", "pmegp_apply", "edp", "udyam"]);
   });
   it("Lata (Mudra, tailoring, general): no FSSAI, no EDP, no category certificate; bank branch step", () => {
     const { input, result } = get("lata");
@@ -264,7 +264,7 @@ describe("schemes API", () => {
     const { h } = await signUp(app);
     const r = await request(app).get("/api/schemes/sources").set(h);
     const present = r.body.documents.filter((d: { present: boolean }) => d.present).map((d: { id: string }) => d.id);
-    expect(present).toEqual(["mudra_faq"]);
+    expect(present).toEqual(["mudra_faq", "pmegp_guidelines"]);
   });
 });
 

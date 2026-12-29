@@ -4,7 +4,7 @@
  * Bump when the engine's results change meaning. Stored files with another version are re-evaluated
  * on read (and their cached texts dropped), so no page shows numbers from an older engine.
  */
-export const ENGINE_VERSION = "2026-12-18.working-capital-by-cost";
+export const ENGINE_VERSION = "2026-12-30.plain-risk-words";
 export * from "./benchmarks.js";
 export * from "./eligibility.js";
 export * from "./finance.js";

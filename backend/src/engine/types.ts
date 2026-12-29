@@ -40,6 +40,8 @@ export const ProjectInputSchema = z.object({
   socialCategory: z.enum(["general", "sc", "st", "obc", "minority"]).default("general"),
   otherSpecialCategories: z.array(z.enum(["ex_servicemen", "pwd", "ner", "hill_border"])).default([]),
   isRepeatBorrower: z.boolean().default(false),
+  /** Passed class 8 or more; null when she did not say. PMEGP asks for it only for larger projects. */
+  passedClass8: z.boolean().nullable().default(null),
   capexItems: z.array(CapexItemSchema).min(1),
   pricePerUnit: z.number().positive(),
   rawMaterialPerUnit: z.number().nonnegative(),
@@ -98,6 +100,8 @@ export interface Plan {
   workingCapitalMonths: { rawMaterial: number; fixedCosts: number };
   means: MeansOfFinance;
   mudraCategory: string | null;
+  /** PMEGP only: the largest share of working capital, and how much of it is above that (0 = within the limit). */
+  workingCapitalLimit: { maxShare: number; overP: Paise } | null;
   interestRatePa: number;
   tenureMonths: number;
   moratoriumMonths: number;
