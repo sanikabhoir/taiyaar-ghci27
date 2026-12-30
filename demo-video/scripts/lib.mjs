@@ -46,7 +46,7 @@ export class Scene {
     if (e - s > keep + 150) this.cuts.push([s + keep, e - 30]);
     this.log.push({ at: +this.now.toFixed(2), label: `waited ${e - s} ms` });
   }
-  async center(loc) { await loc.waitFor({ state: 'visible', timeout: 15000 }); const b = await loc.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, b }; }
+  async center(loc) { await loc.waitFor({ state: 'visible', timeout: 30000 }); const b = await loc.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, b }; }
   async scrollBy(px, ms) { await this.page.evaluate(([d, m]) => window.__cur.scroll(d, m), [px / this.zoom, ms]); }
   /** Smooth scroll so the element's top sits `top` px from the top of the screen. */
   async scrollTo(loc, top = 215, ms = 900) { const { b } = await this.center(loc); if (Math.abs(b.y - top) > 6) await this.scrollBy(b.y - top, ms); }

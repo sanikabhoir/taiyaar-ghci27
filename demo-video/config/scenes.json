@@ -1,25 +1,81 @@
 {
-  "_note": "seconds = length of each scene in the final video. order = order. Change, then: node scripts/record.mjs <id> ; node scripts/build.mjs",
-  "fps": 30, "crossfade": 0.5, "zoom": 1.5, "typeMs": 55, "crf": 20, "preset": "veryfast",
+  "_note": "seconds = length of each scene in the final video. Change, then: node scripts/record.mjs <id> ; node scripts/build.mjs",
+  "fps": 30,
+  "crossfade": 0.5,
+  "zoom": 1.5,
+  "typeMs": 55,
+  "crf": 19,
+  "preset": "medium",
   "problem": {
-    "beat": 9.5,
-    "main": {"in": 5, "label": "PMEGP applications|sanctioned", "src": "Sources: SIDBI, 2025 (credit gap) · Lok Sabha replies (Mudra NPAs as a share of outstanding amount, March 2025)"},
-    "alt":  {"in": 3, "label": "PMEGP applications|sanctioned by banks", "src": "Sources: SIDBI, 2025 · Lok Sabha Q.177, July 2026 (PMEGP, FY 2025-26) · Parliament reply, Aug 2025 (Mudra, share of outstanding amount)"}
+    "beat": 6.3,
+    "src": "Sources: SIDBI, 2025 (credit gap) · Indiastat analysis, 2016-17 to 2025-26 (PMEGP) · Parliament reply, 2025 (Mudra NPAs, share of outstanding amount, March 2025)"
   },
   "architectureBeat": 13,
   "scenes": [
-    {"id": "01-intro", "name": "Intro", "seconds": 12},
-    {"id": "02-problem", "name": "Problem", "seconds": 23},
-    {"id": "03-signup", "name": "Sign up + language", "seconds": 15},
-    {"id": "04-register", "name": "Register by chat", "seconds": 48},
-    {"id": "05-dashboard", "name": "Dashboard", "seconds": 15},
-    {"id": "06-business", "name": "Know your business", "seconds": 40},
-    {"id": "07-schemes", "name": "Schemes", "seconds": 35},
-    {"id": "08-interview", "name": "Interview practice", "seconds": 30},
-    {"id": "09-growth", "name": "Growth", "seconds": 30},
-    {"id": "10-hindi", "name": "Hindi mode", "seconds": 15},
-    {"id": "11-voice", "name": "Voice", "seconds": 11},
-    {"id": "12-architecture", "name": "Architecture", "seconds": 20},
-    {"id": "13-outro", "name": "Outro", "seconds": 10}
+    {
+      "id": "scene-01-intro",
+      "name": "Intro",
+      "seconds": 10
+    },
+    {
+      "id": "scene-02-problem",
+      "name": "Problem",
+      "seconds": 20
+    },
+    {
+      "id": "scene-03-try-demo",
+      "name": "Try the demo",
+      "seconds": 13
+    },
+    {
+      "id": "scene-04-register",
+      "name": "Register by chat",
+      "seconds": 47
+    },
+    {
+      "id": "scene-05-dashboard",
+      "name": "Dashboard",
+      "seconds": 14
+    },
+    {
+      "id": "scene-06-business",
+      "name": "Know your business",
+      "seconds": 40
+    },
+    {
+      "id": "scene-07-schemes",
+      "name": "Schemes",
+      "seconds": 40
+    },
+    {
+      "id": "scene-08-interview",
+      "name": "Interview practice",
+      "seconds": 28
+    },
+    {
+      "id": "scene-09-growth",
+      "name": "Growth",
+      "seconds": 29
+    },
+    {
+      "id": "scene-10-hindi",
+      "name": "Hindi mode",
+      "seconds": 15
+    },
+    {
+      "id": "scene-11-voice",
+      "name": "Voice",
+      "seconds": 11
+    },
+    {
+      "id": "scene-12-architecture",
+      "name": "Architecture",
+      "seconds": 20
+    },
+    {
+      "id": "scene-13-outro",
+      "name": "Outro",
+      "seconds": 12
+    }
   ]
 }

@@ -1,9 +1,12 @@
 # Demo video
 
-Outputs are in `out/`. Timings, crossfade, zoom, typing speed and the problem-slide numbers are in `config/scenes.json`.
+Recorded from the live site with made-up demo accounts, which are deleted after each scene. Outputs are in `out/` (gitignored). Scene lengths, crossfade, zoom, typing speed and the problem-slide numbers are in `config/scenes.json`; the narration is in `config/voiceover.json`.
 
-    bash demo-video/scripts/servers.sh          # private app copy: own ports, throwaway database, real Groq + Sarvam (MOCK=1 for mock)
-    node demo-video/scripts/record.mjs 07-schemes   # re-record one scene (no id = all)
-    node demo-video/scripts/build.mjs           # rebuild clips, final video and timings.md
+    node demo-video/scripts/record.mjs scene-07-schemes   # re-record one scene (no id = all)
+    python3 demo-video/scripts/clean.py                   # leave out loading frames
+    node demo-video/scripts/build.mjs                     # rebuild clips, final video and timings.md
+    node demo-video/scripts/voiceover.mjs                 # rebuild docs/VOICEOVER.md and check that it fits
+
+Record while the computer is otherwise idle: a busy one gives choppy scenes. Set `WEB` and `API` to record another copy of the app; `scripts/servers.sh` starts a private local one.
 
 `.work/` holds raw frames and lossless masters (gitignored, safe to delete once you are happy with the video).
