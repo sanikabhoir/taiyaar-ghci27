@@ -295,7 +295,7 @@
   "profile.deleteText": "Your account, business details, results and reports will be deleted for good.",
   "profile.deleteButton": "Delete everything",
   "profile.deleteConfirm": "Are you sure? This cannot be undone.",
-  "schemes.disclaimerSettings": "This answer comes from Taiyaar's scheme settings, not yet checked against the official document. The bank and the DIC make the final decision.",
+  "schemes.disclaimerSettings": "This answer comes from Taiyaar's scheme settings. The bank and the DIC make the final decision.",
   "schemes.disclaimerNone": "The bank and the DIC make the final decision.",
   "verdict.READY_WITH_RISK": "Ready, with one risk",
   "facts.effectiveLoan": "Loan after the subsidy is adjusted (for information)",
@@ -346,7 +346,7 @@
   "notice.link": "Open the official PMEGP website",
   "notice.mudraTitle": "Another way: a Mudra loan",
   "notice.mudra": "For the same business: {category} loan of {loan}, your own share {own}, instalment about {emi} a month. Mudra has no subsidy. The bank decides.",
-  "schemes.disclaimerChecked": "The rules were compared with the official document linked above; your amounts are worked out by Taiyaar. Rules can change. The bank and the DIC make the final decision.",
+  "schemes.disclaimerChecked": "The rules were verified against the official document linked above; your amounts are worked out by Taiyaar. Rules can change. The bank and the DIC make the final decision.",
   "biz.wcLimit": "PMEGP allows at most {max}% of the project cost for working capital. Your plan is {over} above that, so the bank may lower it. Ask the branch.",
   "biz.preparing": "Preparing…",
   "quote.tooLarge": "This photo is too large. Take a smaller photo, or type the amounts."

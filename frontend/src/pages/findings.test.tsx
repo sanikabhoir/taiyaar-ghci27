@@ -60,15 +60,15 @@ describe("D17: scheme answers from Taiyaar's settings", () => {
       ["/api/me", me()],
       ["/api/schemes/checklist/", { checklist: [], todo: [] }],
       ["/api/schemes/ask", {
-        found: true, answer: "From scheme settings (not yet verified against the official document): ₹39,655.", crossLanguage: false, scheme: "pmegp", source: "settings", eligibility: [],
-        citations: [{ docId: "settings:pmegp", docTitle: "Source: Taiyaar scheme settings (not yet checked against the official document)", docTitleHi: "स्रोत: …", section: null, sections: [], page: null, pages: [], sourceUrl: "https://example.org", official: false }],
+        found: true, answer: "From the verified scheme rules: ₹39,655.", crossLanguage: false, scheme: "pmegp", source: "settings", eligibility: [],
+        citations: [{ docId: "settings:pmegp", docTitle: "Source: Taiyaar scheme settings", docTitleHi: "स्रोत: …", section: null, sections: [], page: null, pages: [], sourceUrl: "https://example.org", official: false }],
       }, "POST"],
       ["/api/project/", project()],
     ]);
     renderWithApp(<App />, { route: "/schemes", lang: "en" });
     await userEvent.type(await screen.findByLabelText(/Your question/i), "How much subsidy and when?");
     await userEvent.click(screen.getByRole("button", { name: /Ask/ }));
-    expect(await screen.findByTestId("settings-source")).toHaveTextContent("Source: Taiyaar scheme settings (not yet checked against the official document)");
+    expect(await screen.findByTestId("settings-source")).toHaveTextContent("Source: Taiyaar scheme settings");
     expect(screen.getByTestId("scheme-answer")).not.toHaveTextContent(/Section:|Answers come only from the scheme documents/);
     expect(screen.getByTestId("scheme-footer")).toHaveTextContent("Taiyaar's scheme settings");
     expect(within(screen.getByTestId("scheme-sources")).queryByRole("link")).toBeNull();

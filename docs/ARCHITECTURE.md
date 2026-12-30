@@ -27,7 +27,7 @@ flowchart LR
     OUT[Outputs<br/>bilingual PDFs (Hind font) · audio summary · to-do]
     REH[Interview practice]
     WK[Weekly check-ins]
-    CFG[(schemes.yaml<br/>verified:false)]
+    CFG[(schemes.yaml<br/>verified rules)]
   end
 
   subgraph Providers["Providers (env-selected)"]
@@ -70,7 +70,7 @@ flowchart LR
 |---|---|
 | The AI never does arithmetic or invents numbers | Verdict, summary and scheme rules are written by code. `backend/src/llm/numberValidator.ts` and `checked.ts` check every remaining AI text against the engine's numbers; a failing text is regenerated, then replaced by a fixed one. |
 | No invented scheme rules | `backend/src/rag/answer.ts`: only checked rules or word-for-word quotes with a page. Otherwise she is told to ask the DIC office. Eligibility checks run in the engine, before any AI. |
-| Scheme values in one file | `backend/src/config/schemes.yaml`: each leaf is `{value, source, verified: false}`. Code reads values via `getConfig().v(...)`. |
+| Scheme values in one file | `backend/src/config/schemes.yaml`: each value has a `source`. PMEGP and Mudra rules are `verified: true` (checked on 30 December 2026) and give the page or question of the official document; planning assumptions stay `false`. Code reads values via `getConfig().v(...)`. |
 | Sample data is labelled | `SimulatedBadge` on sample quotations and the "add sample weeks" check-ins. The API responses carry `simulated: true`. |
 | Privacy and access | Passwords are scrypt-hashed; tokens are HS256 JWTs signed with `JWT_SECRET`. `requireOwnFounder` returns 403 for any founder id that is not hers. No Aadhaar, PAN or account fields exist. `DELETE /api/me` removes the account and every record and generated file. Quotation photos are not stored. |
 | Keys | Read only from `.env` (gitignored). Never logged: the startup line shows provider names and the model id only; `npm run llm:models` prints model ids, never the key. |

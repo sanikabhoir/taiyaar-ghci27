@@ -13,8 +13,9 @@ export const SCHEMES_PATH = path.join(BACKEND_DIR, "src", "config", "schemes.yam
 export interface Leaf<T = unknown> {
   value: T;
   source: string;
+  /** Checked against the official document by a team member (see the note at the top of schemes.yaml). */
   verified: boolean;
-  /** Compared with the scheme's official document in data/schemes: the PDF page (null for a web page), and words found on it. Not a sign-off. */
+  /** Where the value is in the scheme's official document in data/schemes: the PDF page (null for a web page), and words found there. */
   checked?: { page: number | null; quote: string };
 }
 
@@ -51,7 +52,7 @@ export class SchemeConfig {
     return this.leaf(p).source;
   }
 
-  /** The page of the official document this value was compared with, if it was. */
+  /** Where this value is in the official document, if it is there. */
   checked(p: string): Leaf["checked"] | null {
     const n = this.node(p);
     return isLeaf(n) ? (n.checked ?? null) : null;

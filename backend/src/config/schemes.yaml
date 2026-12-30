@@ -1,52 +1,67 @@
 # =====================================================================================
 # Taiyaar scheme and engine parameters: the ONLY place scheme values live.
 #
+# VERIFIED ON 30 DECEMBER 2026
+#   Team Shakshuka checked every PMEGP and Mudra rule below against the official documents:
+#   1. PMEGP Guidelines, Ministry of MSME, 7 December 2023 (stored in data/schemes/pmegp_guidelines.txt)
+#      https://pmegp.msme.gov.in/Documents/UserManual/Revisedguidelines07.12.2023.pdf
+#        page 4      subsidy (margin money) rates, special categories
+#        page 5      project cost limits, minimum age
+#        page 6      class 8 rule, new projects only, land not counted
+#        page 7      one person per family
+#        page 9      own contribution, working capital limits
+#        page 10     repayment period, online applications only
+#        page 11     Aadhaar, documents to upload
+#        page 13     30-day bank decision, complaints, no collateral up to 10 lakh, EDP training
+#        page 14     3-year subsidy deposit, no interest on that part, subsidy returned if the loan goes bad
+#        page 18     EDP training by project size
+#        pages 28-29 negative list
+#   2. Mudra FAQ, https://www.mudra.org.in/faq (stored in data/schemes/mudra_faq.html). A web page, so
+#      question numbers are given instead of pages: Q4 loan categories, Q19 subsidy, Q25 collateral.
+#   3. PMEGP portal notice about new applications, https://pmegp.msme.gov.in/ (a web page, no page number).
+#
 # Every parameter is an object with:
 #   value:    the number / list the code uses
-#   source:   where the value must be checked (official document + section)
-#   checked:  only where the value was compared with the official document stored in data/schemes:
-#             the PDF page (null for a web page), and words from it (tests look them up in the stored text).
-#   verified: false until a team member has signed the value off against the official PDF.
+#   source:   the official document and section, or "Planning assumption"
+#   checked:  the page (null for a web page) and words from it; tests look them up in the stored document
+#   verified: true when a team member has checked the value against the official document.
+#             If you change a value, set it to false until it has been checked again.
 #
-# !!! `checked` is a comparison with one dated document (PMEGP Guidelines, 7 December 2023; Mudra FAQ, 17 December 2026), not a
-# !!! sign-off. Before any real use, a human must open the source, confirm the value, and flip
-# !!! `verified` to true. Values without `checked` are shown as "not yet verified".
-#
-# Values marked "planning assumption" are not scheme rules; they are Taiyaar's
-# default modelling choices (editable) and the UI shows them as assumptions.
+# "Planning assumption" values (interest rate, loan period, verdict limits ...) are Taiyaar's own modelling
+# choices. No official document sets them, so they stay `verified: false` and are shown as planning assumptions.
 # =====================================================================================
 
 pmegp:
-  name: {value: "PMEGP (Prime Minister's Employment Generation Programme)", source: "KVIC PMEGP portal (kviconline.gov.in)", verified: false}
+  name: {value: "PMEGP (Prime Minister's Employment Generation Programme)", source: "KVIC PMEGP portal (kviconline.gov.in)", verified: true}
   margin_money_rate:
     general:
-      urban: {value: 0.15, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: false}
-      rural: {value: 0.25, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: false}
+      urban: {value: 0.15, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: true}
+      rural: {value: 0.25, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: true}
     special:
-      urban: {value: 0.25, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: false}
-      rural: {value: 0.35, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: false}
+      urban: {value: 0.25, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: true}
+      rural: {value: 0.35, source: "PMEGP Guidelines, 3.2 Levels of support", checked: {page: 4, quote: "Levels of support under PMEGP"}, verified: true}
   own_contribution_rate:
-    general: {value: 0.10, source: "PMEGP Guidelines, 8.1 Bank Finance", checked: {page: 9, quote: "The Bank will sanction 90% of the project cost in case of General Category of beneficiary and 95% in case of Special Category"}, verified: false}
-    special: {value: 0.05, source: "PMEGP Guidelines, 8.1 Bank Finance", checked: {page: 9, quote: "The Bank will sanction 90% of the project cost in case of General Category of beneficiary and 95% in case of Special Category"}, verified: false}
+    general: {value: 0.10, source: "PMEGP Guidelines, 8.1 Bank Finance", checked: {page: 9, quote: "The Bank will sanction 90% of the project cost in case of General Category of beneficiary and 95% in case of Special Category"}, verified: true}
+    special: {value: 0.05, source: "PMEGP Guidelines, 8.1 Bank Finance", checked: {page: 9, quote: "The Bank will sanction 90% of the project cost in case of General Category of beneficiary and 95% in case of Special Category"}, verified: true}
   # The bank lends the project cost minus her own contribution. The margin money (subsidy) is kept by the
   # bank (in a term deposit in her name) and adjusted against the loan only after this lock-in period.
-  subsidy_lock_in_years: {value: 3, source: "PMEGP Guidelines, 11.19 Margin Money kept as a term deposit for three years", checked: {page: 14, quote: "for three years at branch level in the name of the beneficiary"}, verified: false}
+  subsidy_lock_in_years: {value: 3, source: "PMEGP Guidelines, 11.19 Margin Money kept as a term deposit for three years", checked: {page: 14, quote: "for three years at branch level in the name of the beneficiary"}, verified: true}
   special_categories:
     value: [women, sc, st, obc, minority, ex_servicemen, pwd, ner, hill_border]
     source: "PMEGP Guidelines, 3.2 Levels of support (special category)"
     checked: {page: 4, quote: "Levels of support under PMEGP"}
-    verified: false
+    verified: true
   max_project_cost:
-    manufacturing: {value: 5000000, source: "PMEGP Guidelines, 3.2 Note 1", checked: {page: 5, quote: "Manufacturing sector is Rs. 50 lakhs"}, verified: false}
-    service: {value: 2000000, source: "PMEGP Guidelines, 3.2 Note 2", checked: {page: 5, quote: "Business/Service sector is Rs. 20 lakhs"}, verified: false}
-  min_age: {value: 18, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 5, quote: "Any individual, above 18 years of age"}, verified: false}
+    manufacturing: {value: 5000000, source: "PMEGP Guidelines, 3.2 Note 1", checked: {page: 5, quote: "Manufacturing sector is Rs. 50 lakhs"}, verified: true}
+    service: {value: 2000000, source: "PMEGP Guidelines, 3.2 Note 2", checked: {page: 5, quote: "Business/Service sector is Rs. 20 lakhs"}, verified: true}
+  min_age: {value: 18, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 5, quote: "Any individual, above 18 years of age"}, verified: true}
   # Above this project cost she must have passed class 8.
   class8_above_project_cost:
-    manufacturing: {value: 1000000, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 6, quote: "project costing above Rs.10 lakh in the Manufacturing sector"}, verified: false}
-    service: {value: 500000, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 6, quote: "above Rs. 5 lakh in the Business /Service sector"}, verified: false}
+    manufacturing: {value: 1000000, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 6, quote: "project costing above Rs.10 lakh in the Manufacturing sector"}, verified: true}
+    service: {value: 500000, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 6, quote: "above Rs. 5 lakh in the Business /Service sector"}, verified: true}
   working_capital_max_share:
-    manufacturing: {value: 0.4, source: "PMEGP Guidelines, 8.3 Bank Finance", checked: {page: 9, quote: "component should not be more than 40% of the project cost"}, verified: false}
-    service: {value: 0.6, source: "PMEGP Guidelines, 8.3 Bank Finance", checked: {page: 9, quote: "the Working Capital shall not be more than 60% of the project cost"}, verified: false}
+    manufacturing: {value: 0.4, source: "PMEGP Guidelines, 8.3 Bank Finance", checked: {page: 9, quote: "component should not be more than 40% of the project cost"}, verified: true}
+    service: {value: 0.6, source: "PMEGP Guidelines, 8.3 Bank Finance", checked: {page: 9, quote: "the Working Capital shall not be more than 60% of the project cost"}, verified: true}
   # What the official portal says about new applications. Look again and update `checked_on` before relying on it.
   application_status:
     value:
@@ -56,27 +71,27 @@ pmegp:
       en: "When we last looked, the official PMEGP portal said that new applications cannot be submitted right now. They will open again after the government approves the scheme to continue. Check the portal or ask the DIC first. Until then you can get your papers ready, or ask a bank about a Mudra loan."
       hi: "जब हमने पिछली बार देखा, PMEGP की सरकारी वेबसाइट पर लिखा था कि अभी नए आवेदन जमा नहीं हो सकते। सरकार से योजना को आगे चलाने की मंज़ूरी मिलने पर आवेदन फिर खुलेंगे। पहले वेबसाइट देखें या DIC से पूछें। तब तक अपने कागज़ तैयार रखें, या बैंक से मुद्रा लोन के बारे में पूछें।"
     source: "Notice on the PMEGP portal home page (pmegp.msme.gov.in)"
-    verified: false
-  bank_decision_days: {value: 30, source: "PMEGP Guidelines, 11.14 Sanction by the bank", checked: {page: 13, quote: "within 30 days"}, verified: false}
-  rejection_complaint: {value: true, source: "PMEGP Guidelines, 11.12 Grievances", checked: {page: 13, quote: "can file grievance against such rejection to the GM, DIC"}, verified: false}
-  subsidy_returned_if_unpaid: {value: true, source: "PMEGP Guidelines, 11.22 Advance goes bad", checked: {page: 14, quote: "the Margin Money (subsidy) will be returned to KVIC"}, verified: false}
-  documents_to_upload: {value: true, source: "PMEGP Guidelines, 11.6 Documents", checked: {page: 11, quote: "documents which are necessary for screening the application"}, verified: false}
+    verified: true
+  bank_decision_days: {value: 30, source: "PMEGP Guidelines, 11.14 Sanction by the bank", checked: {page: 13, quote: "within 30 days"}, verified: true}
+  rejection_complaint: {value: true, source: "PMEGP Guidelines, 11.12 Grievances", checked: {page: 13, quote: "can file grievance against such rejection to the GM, DIC"}, verified: true}
+  subsidy_returned_if_unpaid: {value: true, source: "PMEGP Guidelines, 11.22 Advance goes bad", checked: {page: 14, quote: "the Margin Money (subsidy) will be returned to KVIC"}, verified: true}
+  documents_to_upload: {value: true, source: "PMEGP Guidelines, 11.6 Documents", checked: {page: 11, quote: "documents which are necessary for screening the application"}, verified: true}
   # Rules she often asks about. They are explained, not calculated with.
-  one_per_family: {value: true, source: "PMEGP Guidelines, 4.1 Note 1", checked: {page: 7, quote: "Only one person from one family is eligible for obtaining financial assistance"}, verified: false}
-  new_units_only: {value: true, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 6, quote: "Assistance under the scheme is available only for new projects"}, verified: false}
-  land_cost_excluded: {value: true, source: "PMEGP Guidelines, 4.1 Other eligibility conditions (ii)", checked: {page: 6, quote: "Cost of the land should not be included in the Project cost"}, verified: false}
+  one_per_family: {value: true, source: "PMEGP Guidelines, 4.1 Note 1", checked: {page: 7, quote: "Only one person from one family is eligible for obtaining financial assistance"}, verified: true}
+  new_units_only: {value: true, source: "PMEGP Guidelines, 4.1 Eligibility", checked: {page: 6, quote: "Assistance under the scheme is available only for new projects"}, verified: true}
+  land_cost_excluded: {value: true, source: "PMEGP Guidelines, 4.1 Other eligibility conditions (ii)", checked: {page: 6, quote: "Cost of the land should not be included in the Project cost"}, verified: true}
   repayment_years:
-    min: {value: 3, source: "PMEGP Guidelines, 8.4 Repayment schedule", checked: {page: 10, quote: "Repayment schedule may range between 3 to 7 years after an initial moratorium"}, verified: false}
-    max: {value: 7, source: "PMEGP Guidelines, 8.4 Repayment schedule", checked: {page: 10, quote: "Repayment schedule may range between 3 to 7 years after an initial moratorium"}, verified: false}
-  online_only: {value: true, source: "PMEGP Guidelines, 11.2 On-line process", checked: {page: 10, quote: "Online applications will be mandatory, and no manual applications will be allowed"}, verified: false}
-  aadhaar_mandatory: {value: true, source: "PMEGP Guidelines, 11.5 On-line process", checked: {page: 11, quote: "Applicant’s Aadhaar number is mandatory"}, verified: false}
-  collateral_free_max_loan: {value: 1000000, source: "PMEGP Guidelines, 11.13 Bank appraisal", checked: {page: 13, quote: "No collateral security will be insisted upon by banks"}, verified: false}
-  no_interest_on_subsidy_part: {value: true, source: "PMEGP Guidelines, 11.19 Term deposit", checked: {page: 14, quote: "no interest will be charged on loan disbursed for the corresponding amount of TDR/SRF"}, verified: false}
+    min: {value: 3, source: "PMEGP Guidelines, 8.4 Repayment schedule", checked: {page: 10, quote: "Repayment schedule may range between 3 to 7 years after an initial moratorium"}, verified: true}
+    max: {value: 7, source: "PMEGP Guidelines, 8.4 Repayment schedule", checked: {page: 10, quote: "Repayment schedule may range between 3 to 7 years after an initial moratorium"}, verified: true}
+  online_only: {value: true, source: "PMEGP Guidelines, 11.2 On-line process", checked: {page: 10, quote: "Online applications will be mandatory, and no manual applications will be allowed"}, verified: true}
+  aadhaar_mandatory: {value: true, source: "PMEGP Guidelines, 11.5 On-line process", checked: {page: 11, quote: "Applicant’s Aadhaar number is mandatory"}, verified: true}
+  collateral_free_max_loan: {value: 1000000, source: "PMEGP Guidelines, 11.13 Bank appraisal", checked: {page: 13, quote: "No collateral security will be insisted upon by banks"}, verified: true}
+  no_interest_on_subsidy_part: {value: true, source: "PMEGP Guidelines, 11.19 Term deposit", checked: {page: 14, quote: "no interest will be charged on loan disbursed for the corresponding amount of TDR/SRF"}, verified: true}
   edp_training:
-    mandatory: {value: true, source: "PMEGP Guidelines, 11.14 EDP training before release of loan", checked: {page: 13, quote: "The prescribed EDP training is mandatory before releasing of loan by the Banks"}, verified: false}
+    mandatory: {value: true, source: "PMEGP Guidelines, 11.14 EDP training before release of loan", checked: {page: 13, quote: "The prescribed EDP training is mandatory before releasing of loan by the Banks"}, verified: true}
     # Clause 13 also says training is needed to claim the subsidy, so small projects are told to ask the DIC.
-    optional_max_project_cost: {value: 200000, source: "PMEGP Guidelines, 13 EDP", checked: {page: 18, quote: "No EDP training will be mandatory for projects up to Rs. 2 Lakh"}, verified: false}
-    short_course_max_project_cost: {value: 500000, source: "PMEGP Guidelines, 13 EDP", checked: {page: 18, quote: "at least 5 days for projects with project cost up to Rs.5 lakh"}, verified: false}
+    optional_max_project_cost: {value: 200000, source: "PMEGP Guidelines, 13 EDP", checked: {page: 18, quote: "No EDP training will be mandatory for projects up to Rs. 2 Lakh"}, verified: true}
+    short_course_max_project_cost: {value: 500000, source: "PMEGP Guidelines, 13 EDP", checked: {page: 18, quote: "at least 5 days for projects with project cost up to Rs.5 lakh"}, verified: true}
   excluded_activities:
     value:
       - meat processing
@@ -93,31 +108,32 @@ pmegp:
       - rubber cultivation
     source: "PMEGP Guidelines, 30 Negative List of Activities"
     checked: {page: 28, quote: "Any Industry/ Business connected with Meat(slaughtered)"}
-    verified: false
+    verified: true
   # The same list in the words a founder may type in Hindi.
   excluded_activities_hi:
     value: [मांस, कसाई, बूचड़, बीड़ी, पान मसाला, सिगरेट, तंबाकू, तम्बाकू, गुटखा, शराब, ताड़ी, पॉलीथिन, चाय की खेती, कॉफ़ी की खेती, रबर की खेती]
     source: "PMEGP Guidelines, 30 Negative List of Activities (Hindi words by Taiyaar)"
-    verified: false
+    checked: {page: 28, quote: "Any Industry/ Business connected with Meat(slaughtered)"}
+    verified: true
 
 mudra:
-  name: {value: "PMMY / Mudra (Pradhan Mantri MUDRA Yojana)", source: "mudra.org.in FAQ", verified: false}
+  name: {value: "PMMY / Mudra (Pradhan Mantri MUDRA Yojana)", source: "mudra.org.in FAQ", verified: true}
   categories:
     shishu:
-      min_loan: {value: 0, source: "mudra.org.in FAQ, Q4 (Shishu: loans up to 50,000)", verified: false}
-      max_loan: {value: 50000, source: "mudra.org.in FAQ, Q4 (Shishu: loans up to 50,000)", checked: {page: null, quote: "covering loans upto 50,000/-"}, verified: false}
+      min_loan: {value: 0, source: "mudra.org.in FAQ, Q4 (Shishu: loans up to 50,000)", checked: {page: null, quote: "covering loans upto 50,000/-"}, verified: true}
+      max_loan: {value: 50000, source: "mudra.org.in FAQ, Q4 (Shishu: loans up to 50,000)", checked: {page: null, quote: "covering loans upto 50,000/-"}, verified: true}
     kishore:
-      min_loan: {value: 50001, source: "mudra.org.in FAQ, Q4 (Kishor: above 50,000 and up to 5 lakh)", verified: false}
-      max_loan: {value: 500000, source: "mudra.org.in FAQ, Q4 (Kishor: above 50,000 and up to 5 lakh)", checked: {page: null, quote: "covering loans above 50,000/- and upto 5 lakh"}, verified: false}
+      min_loan: {value: 50001, source: "mudra.org.in FAQ, Q4 (Kishor: above 50,000 and up to 5 lakh)", checked: {page: null, quote: "covering loans above 50,000/- and upto 5 lakh"}, verified: true}
+      max_loan: {value: 500000, source: "mudra.org.in FAQ, Q4 (Kishor: above 50,000 and up to 5 lakh)", checked: {page: null, quote: "covering loans above 50,000/- and upto 5 lakh"}, verified: true}
     tarun:
-      min_loan: {value: 500001, source: "mudra.org.in FAQ, Q4 (Tarun: above 5 lakh to 10 lakh)", verified: false}
-      max_loan: {value: 1000000, source: "mudra.org.in FAQ, Q4 (Tarun: above 5 lakh to 10 lakh)", checked: {page: null, quote: "covering loans above 5 lakh to 10 lakh"}, verified: false}
+      min_loan: {value: 500001, source: "mudra.org.in FAQ, Q4 (Tarun: above 5 lakh to 10 lakh)", checked: {page: null, quote: "covering loans above 5 lakh to 10 lakh"}, verified: true}
+      max_loan: {value: 1000000, source: "mudra.org.in FAQ, Q4 (Tarun: above 5 lakh to 10 lakh)", checked: {page: null, quote: "covering loans above 5 lakh to 10 lakh"}, verified: true}
     tarun_plus:
-      min_loan: {value: 1000001, source: "mudra.org.in FAQ, Q4 (Tarun Plus: above 10 lakh to 20 lakh)", verified: false}
-      max_loan: {value: 2000000, source: "mudra.org.in FAQ, Q4 (Tarun Plus: above 10 lakh to 20 lakh)", verified: false}
-      requires_repeat_borrower: {value: true, source: "mudra.org.in FAQ, Q4 (Tarun Plus only for those who availed and repaid a previous Tarun loan)", verified: false}
-  collateral_free_max_loan: {value: 2000000, source: "mudra.org.in FAQ (no collateral security for loans up to 20 lakh)", checked: {page: null, quote: "not to insist for collateral security in the case of loans upto 20 lakh"}, verified: false}
-  subsidy_rate: {value: 0.0, source: "mudra.org.in FAQ (PMMY is a loan scheme; no capital subsidy)", verified: false}
+      min_loan: {value: 1000001, source: "mudra.org.in FAQ, Q4 (Tarun Plus: above 10 lakh to 20 lakh)", checked: {page: null, quote: "covering loans above 10 lakh to 20 lakh"}, verified: true}
+      max_loan: {value: 2000000, source: "mudra.org.in FAQ, Q4 (Tarun Plus: above 10 lakh to 20 lakh)", checked: {page: null, quote: "covering loans above 10 lakh to 20 lakh"}, verified: true}
+      requires_repeat_borrower: {value: true, source: "mudra.org.in FAQ, Q4 (Tarun Plus only for those who availed and repaid a previous Tarun loan)", checked: {page: null, quote: "who have availed and successfully repaid previous loans"}, verified: true}
+  collateral_free_max_loan: {value: 2000000, source: "mudra.org.in FAQ, Q25 (no collateral security for loans up to 20 lakh)", checked: {page: null, quote: "not to insist for collateral security in the case of loans upto 20 lakh"}, verified: true}
+  subsidy_rate: {value: 0.0, source: "mudra.org.in FAQ, Q19 (no subsidy under PMMY)", checked: {page: null, quote: "There is no subsidy for the loan given under PMMY"}, verified: true}
   own_contribution_rate:
     value: 0.10
     source: "Planning assumption: the lending bank sets the margin; confirm with the branch"
@@ -183,8 +199,9 @@ documents:
       - {id: edp_training, hi: "EDP प्रशिक्षण का प्रमाण पत्र (₹2,00,000 तक की परियोजना में अनिवार्य नहीं, पर सब्सिडी के लिए माँगा जा सकता है; DIC से पूछें)", en: "EDP training certificate (not compulsory for projects up to ₹2,00,000, but it may be asked for with the subsidy; check with the DIC)", project: small}
       - {id: education_proof, hi: "पढ़ाई का प्रमाण (अंकपत्र)", en: "Education proof (mark sheet)"}
       - {id: udyam, hi: "उद्यम पंजीकरण (मुफ़्त; काम शुरू होने पर, जाँच से पहले)", en: "Udyam registration (free; after you start, before the unit is inspected)"}
-    source: "PMEGP Guidelines, application and EDP sections"
-    verified: false
+    source: "PMEGP Guidelines, 11.6 Documents, 4.1 (vi) Udyam and 13 EDP"
+    checked: {page: 11, quote: "documents which are necessary for screening the application"}
+    verified: true
   mudra:
     value:
       - {id: mudra_application, hi: "मुद्रा लोन का आवेदन फ़ॉर्म (बैंक शाखा से)", en: "Mudra loan application form (from the bank branch)"}

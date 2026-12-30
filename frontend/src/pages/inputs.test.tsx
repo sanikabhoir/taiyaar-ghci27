@@ -90,7 +90,7 @@ const schemeRoutes = (answer: unknown): Array<[string, unknown, string?]> => [
 ];
 const ANSWER = {
   found: true,
-  answer: "From scheme settings (not yet verified against the official document): Under PMEGP your subsidy is 35% of the project cost.",
+  answer: "From the verified scheme rules: Under PMEGP your subsidy is 35% of the project cost.",
   crossLanguage: false,
   scheme: "pmegp",
   source: "settings",

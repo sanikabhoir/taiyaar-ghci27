@@ -80,13 +80,14 @@ export const docSchemeOf = (docId: string): SchemeId | null =>
 
 /** The source line of an answer that comes from schemes.yaml (no official document is loaded). */
 export const SETTINGS_SOURCE = {
-  hi: "स्रोत: तैयार की योजना सेटिंग (अभी सरकारी दस्तावेज़ से जाँची नहीं गई)",
-  en: "Source: Taiyaar scheme settings (not yet checked against the official document)",
+  hi: "स्रोत: तैयार की योजना सेटिंग",
+  en: "Source: Taiyaar scheme settings",
 } as const;
 
-export const SETTINGS_LABEL = {
-  hi: "योजना की सेटिंग से (अभी सरकारी दस्तावेज़ से जाँचा नहीं गया)",
-  en: "From scheme settings (not yet verified against the official document)",
+/** Rules were verified against the official documents; planning assumptions have no official source. */
+const SETTINGS_LABEL = {
+  rule: { hi: "योजना के जाँचे हुए नियमों से", en: "From the verified scheme rules" },
+  assumption: { hi: "तैयार के अनुमान से (बैंक तय करेगा)", en: "From Taiyaar's planning assumptions (the bank decides)" },
 } as const;
 
 interface Fact {
@@ -439,7 +440,7 @@ export interface SettingsAnswer {
 }
 
 /**
- * The scheme's official document is not loaded: answer from schemes.yaml, clearly labelled, or say the
+ * The scheme's official document is not loaded: answer from schemes.yaml, saying where it comes from, or say the
  * guideline is not loaded. Never about another scheme.
  */
 export function settingsAnswer(question: string, scheme: SchemeId, ctx: AskContext, lang: Lang): SettingsAnswer {
@@ -455,7 +456,7 @@ export function settingsAnswer(question: string, scheme: SchemeId, ctx: AskConte
   const use = matched.length ? matched : mainFacts(facts);
   return {
     found: true,
-    answer: `${SETTINGS_LABEL[lang]}: ${use.map((f) => f.text[lang]).join(" ")} ${notLoaded}`,
+    answer: `${SETTINGS_LABEL[use.every((f) => getConfig().leaf(f.param).verified) ? "rule" : "assumption"][lang]}: ${use.map((f) => f.text[lang]).join(" ")} ${notLoaded}`,
     sources: [...new Set(use.map((f) => getConfig().source(f.param)))],
   };
 }

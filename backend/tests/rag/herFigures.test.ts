@@ -53,12 +53,12 @@ describe("D16: answers use her own figures and answer every part", () => {
 });
 
 describe("D17: a settings answer says where it really comes from", () => {
-  it("source: 'Taiyaar scheme settings (not yet checked against the official document)', no document section", async () => {
+  it("source: 'Taiyaar scheme settings', no document section", async () => {
     const r = await answerQuestion("How much subsidy will I get?", await deps("en"));
     expect(r.citations).toHaveLength(1);
     const c = r.citations[0];
     expect(c.official).toBe(false);
-    expect(c.docTitle).toBe("Source: Taiyaar scheme settings (not yet checked against the official document)");
+    expect(c.docTitle).toBe("Source: Taiyaar scheme settings");
     expect(c.sections).toEqual([]);
     expect(c.section).toBeNull();
     expect(JSON.stringify(r.citations)).not.toMatch(/Guidelines, section/);

@@ -90,7 +90,7 @@ To deploy, see [docs/DEPLOY.md](docs/DEPLOY.md) and [render.yaml](render.yaml).
 ## Please note
 
 - This is a hackathon prototype. **All demo data is fictional**, and nothing has been validated with real founders or banks.
-- Scheme rules marked **"not yet verified"** must be checked against the official guidelines before anyone relies on them.
+- PMEGP and Mudra rules were checked against the official documents on 30 December 2026, with page numbers in [schemes.yaml](backend/src/config/schemes.yaml). Rules can change. The interest rate, loan period and similar values are **planning assumptions**; the bank decides them.
 - Never enter real Aadhaar, PAN or bank account numbers. The app does not ask for them.
 - The AI runs on a free plan with a daily limit. After that, the app uses its built-in rules.
 - What is real and what is simulated: [docs/SIMULATED_VS_REAL.md](docs/SIMULATED_VS_REAL.md).

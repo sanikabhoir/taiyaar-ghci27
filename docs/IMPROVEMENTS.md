@@ -96,6 +96,6 @@ minutes, and as a senior engineer. Sorted by severity. Status: `open`, `fixed`, 
 |---|---|
 | Two practice answers sent at the same moment | Both answer the same question and the last one is kept. Queuing them would make a double tap answer the next question |
 | One JavaScript file (134 kB compressed) | Splitting it by page saves only 16 kB on first load, and a page that fails to load on a weak network would be worse |
-| Scheme values marked "not yet verified" | They were compared with the official documents, but a team member still has to sign them off |
+| Planning assumptions (interest rate, loan period, verdict limits) | No official document sets them. The PMEGP and Mudra rules were verified by the team on 30 December 2026 |
 | PMEGP FAQ and FSSAI guidance | Not in the app: no official copy could be downloaded |
 | Real founders, banks and screen-reader users | Not tested with any of them yet |

@@ -2,7 +2,7 @@
 
 Setup: `npm run dev` with the real providers configured in `.env` (see README). Open `http://localhost:5173` in a phone-sized window. Allow the microphone if you want to show voice.
 
-Say up front: **"Anything marked नमूना / Sample is sample data. Scheme values are not yet verified against official documents."**
+Say up front: **"Anything marked नमूना / Sample is sample data. PMEGP and Mudra rules were checked against the official documents on 30 December 2026; interest rate and loan period are planning assumptions."**
 
 1. **Login page, language.** Tap **हिंदी**: every word on screen is Devanagari. Tap **English**: no Hindi words. Choose हिंदी and **sign up** with a phone number and password.
 2. **Dashboard.** Before registration it only shows **अपना कारोबार दर्ज करें** (register your business).

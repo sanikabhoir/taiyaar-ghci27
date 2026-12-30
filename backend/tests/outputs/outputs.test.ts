@@ -16,7 +16,7 @@ import { buildAllowedSet, numbersIn, validateNumbers } from "../../src/llm/numbe
 import { handoverBriefPdf } from "../../src/outputs/brief.js";
 import { audioSummary, estimateSeconds, explainVerdict, SUMMARY_WORDS, summaryBody, summaryTemplate, wordCount } from "../../src/outputs/explain.js";
 import { allowedNumbers, chosenEvaluation, keyFacts } from "../../src/outputs/facts.js";
-import { projectReportPdf } from "../../src/outputs/report.js";
+import { DISCLAIMER, projectReportPdf } from "../../src/outputs/report.js";
 import { buildTodo } from "../../src/services/checklist.js";
 import { schemeNotice } from "../../src/services/schemeStatus.js";
 import { parseWav } from "../../src/speech/wav.js";
@@ -57,7 +57,8 @@ function pdfAllowed(file: ProjectFileDoc): number[] {
   // the brief also names the day the PMEGP portal was checked, and the same business as a Mudra loan (engine figures)
   const notice = schemeNotice(file.input);
   const noticeNums = notice ? [Number(notice.checkedOn.slice(8)), notice.mudra?.loan ?? 0, notice.mudra?.emi ?? 0] : [];
-  return buildAllowedSet([...noticeNums, ...engineNumbers(file.result), ...engineNumbers({ cfg: cfgNums }), ...cfgNums.map((n) => n * 100), ...numbersIn(file.result.reasons.map((r) => `${r.textEn} ${r.fixEn} ${r.textHi} ${r.fixHi}`).join(" ")), ...DATE_NUMBERS]);
+  const faqQuestion = file.input.scheme === "mudra" ? [19] : []; // the source of "no subsidy": Mudra FAQ, question 19
+  return buildAllowedSet([...noticeNums, ...faqQuestion, ...engineNumbers(file.result), ...engineNumbers({ cfg: cfgNums }), ...cfgNums.map((n) => n * 100), ...numbersIn(file.result.reasons.map((r) => `${r.textEn} ${r.fixEn} ${r.textHi} ${r.fixHi}`).join(" ")), ...DATE_NUMBERS]);
 }
 
 const CASES = listPersonas().flatMap((p) => (p.expected_verdict === "READY_WITH_SMALLER_LOAN" ? [[p.id, "full"], [p.id, "suggested"]] : [[p.id, "full"]])) as Array<[string, "full" | "suggested"]>;
@@ -123,6 +124,23 @@ describe("PDF project report and handover brief", () => {
     } finally {
       overrideMock("verdict.explain", null);
     }
+  });
+
+  it("the PDFs say the rules are verified and call the rest planning assumptions, never 'not yet verified'", async () => {
+    for (const lang of ["en", "hi"] as const)
+      for (const persona of ["sunita", "meena"]) {
+        const base = fileFor(persona);
+        for (const scheme of ["pmegp", "mudra"] as const) {
+          const input = { ...base.input, scheme };
+          const file = { ...base, input, result: evaluateProject(input, paramsFromConfig(), null) };
+          for (const pdf of [await projectReportPdf(file, { isSample: true, generatedAt: GENERATED, lang }), await handoverBriefPdf(file, { isSample: true, generatedAt: GENERATED, lang })]) {
+            const text = (await pdfPages(pdf)).join(" ").replace(/\s+/g, " ");
+            expect(text).not.toMatch(/not yet verif|\(no\)|verified\?/i);
+            if (lang === "en") expect(text).toMatch(/PMEGP and Mudra rules were veri/);
+          }
+        }
+      }
+    expect(DISCLAIMER.hi).not.toMatch(/नहीं गए/);
   });
 
   it("the report names the same short month as the dashboard", async () => {

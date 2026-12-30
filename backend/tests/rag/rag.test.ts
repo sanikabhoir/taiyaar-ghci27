@@ -205,10 +205,10 @@ describe("eligibility hard checks run in code and come with the answer", () => {
     expect(age.passed).toBe(false);
     expect(age.messageHi).toContain("18");
   });
-  it("config rules carry their source and verified: false", () => {
+  it("config rules carry their source; all are verified except the planning assumption about age for Mudra", () => {
     for (const row of [...configRules("pmegp"), ...configRules("mudra")]) {
       expect(row.source).toBeTruthy();
-      expect(row.verified).toBe(false);
+      expect(row.verified, row.param).toBe(row.param !== "mudra.min_age");
     }
   });
 });

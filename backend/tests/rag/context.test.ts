@@ -68,7 +68,7 @@ describe("answers stay on the recommended scheme", () => {
     const r = await answerQuestion("I am asking about the scheme you suggested me", { llm, embedder, store: mudraOnly, lang: "en", context: meenaCtx() });
     expect(r.scheme).toBe("pmegp");
     expect(r.source).toBe("settings");
-    expect(r.answer).toContain("From scheme settings (not yet verified against the official document)");
+    expect(r.answer).toContain("From the verified scheme rules");
     expect(r.answer).toMatch(/PMEGP/);
     expect(r.answer).not.toMatch(/Mudra|Kishor|Shishu/i);
     expect(r.citations.every((c) => !/mudra/i.test(c.docTitle))).toBe(true);
@@ -80,7 +80,7 @@ describe("answers stay on the recommended scheme", () => {
     expect(r.source).toBe("settings");
     expect(r.answer).toContain("35%");
     const hi = await answerQuestion("आपने जो योजना सुझाई उसमें कितनी सब्सिडी मिलेगी?", { llm, embedder, store: mudraOnly, lang: "hi", context: meenaCtx() });
-    expect(hi.answer).toContain("योजना की सेटिंग से (अभी सरकारी दस्तावेज़ से जाँचा नहीं गया)");
+    expect(hi.answer).toContain("योजना के जाँचे हुए नियमों से");
     expect(hi.answer).toContain("35%");
     expect(isPureLanguage(hi.answer, "hi")).toBe(true);
   });

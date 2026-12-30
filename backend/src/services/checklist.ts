@@ -72,7 +72,7 @@ export function buildTodo(input: ProjectInput, result: ProjectResult, cfg: Schem
     }));
 }
 
-/** General scheme rules shown with every scheme answer (code, not LLM; marked unverified). */
+/** General scheme rules shown with every scheme answer (code, not LLM). */
 export function configRules(scheme: "pmegp" | "mudra", cfg: SchemeConfig = getConfig()) {
   const rows =
     scheme === "pmegp"

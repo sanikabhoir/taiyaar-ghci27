@@ -48,7 +48,7 @@ export interface SchemeAnswer {
   scheme: SchemeId | null;
   /**
    * guideline: quoted from an official document; checked: rules compared with the official document, worked out
-   * for her; settings: from schemes.yaml only (unverified); none: not found.
+   * for her; settings: from schemes.yaml, when the document is not loaded; none: not found.
    */
   source: "guideline" | "checked" | "settings" | "none";
   /** The standalone query that was searched. */

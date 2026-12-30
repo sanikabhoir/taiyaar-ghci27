@@ -37,12 +37,15 @@ describe("scaffold", () => {
     process.env = saved;
   });
 
-  it("every schemes.yaml parameter has a source and is marked verified: false", () => {
+  it("every PMEGP and Mudra rule is verified, with its place in the official document; planning assumptions are not", () => {
     const leaves = getConfig().leaves();
     expect(leaves.length).toBeGreaterThan(30);
     for (const [p, leaf] of leaves) {
       expect(leaf.source, p).toBeTruthy();
-      expect(leaf.verified, p).toBe(false);
+      const isRule = /^(pmegp|mudra|documents\.pmegp)\b/.test(p) && !/^Planning assumption/.test(leaf.source);
+      expect(leaf.verified, p).toBe(isRule);
+      // the portal notice is a web page that changes, so it has a date and a link instead
+      if (isRule && p !== "pmegp.application_status" && !p.endsWith(".name")) expect(leaf.checked, p).toBeTruthy();
     }
   });
 });

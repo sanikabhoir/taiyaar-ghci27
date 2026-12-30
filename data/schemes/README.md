@@ -21,4 +21,4 @@ We could not download official copies of these, and **did not invent any text in
 
 Save a file under its name here and run `npm run seed`. To add another document, add it to `sources.yaml`.
 
-Values in `schemes.yaml` name their page. Set `verified: true` only after a team member has checked the value.
+The team verified the PMEGP and Mudra rules in `schemes.yaml` against these two documents on 30 December 2026; each rule names its page or question. If you change a value, set it to `verified: false` until it has been checked again. The missing documents above are **not yet verified**.
