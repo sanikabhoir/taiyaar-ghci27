@@ -58,8 +58,7 @@ const T = {
     edp: (c: string) => `- EDP training required (${c} course) before disbursement.`,
     edpOptional: "- EDP training is not compulsory for a project of this size, but the certificate may be asked for with the subsidy.",
     wc: (max: number, over: string) => `- Working capital is ${over} above the PMEGP limit of ${max}% of the project cost; the bank may lower it.`,
-    closed: (date: string) => `- On ${date} the official PMEGP portal said new applications cannot be submitted for now. Check pmegp.msme.gov.in first.`,
-    planB: (loan: string, emi: string) => ` With a Mudra loan the same business needs ${loan} (EMI ${emi}, no subsidy).`,
+    mudraOption: (loan: string, emi: string) => ` Another option is a Mudra loan: ${loan} for the same business (EMI ${emi}, no subsidy).`,
     edpCourse: { short: "short", long: "long" },
     quotation: "Quotation check",
     notDone: "- Not done yet.",
@@ -111,8 +110,7 @@ const T = {
     edp: (c: string) => `- लोन मिलने से पहले EDP प्रशिक्षण ज़रूरी (${c} कोर्स)।`,
     edpOptional: "- इस आकार की परियोजना में EDP प्रशिक्षण अनिवार्य नहीं है, पर सब्सिडी के लिए प्रमाण पत्र माँगा जा सकता है।",
     wc: (max: number, over: string) => `- चालू ख़र्च का पैसा PMEGP की सीमा (लागत का ${max}%) से ${over} ज़्यादा है; बैंक इसे कम कर सकता है।`,
-    closed: (date: string) => `- ${date} को PMEGP की सरकारी वेबसाइट पर लिखा था कि अभी नए आवेदन जमा नहीं हो सकते। पहले वेबसाइट या DIC से जाँच लें।`,
-    planB: (loan: string, emi: string) => ` मुद्रा लोन से इसी कारोबार के लिए ${loan} चाहिए (किस्त ${emi}, सरकारी सहायता नहीं)।`,
+    mudraOption: (loan: string, emi: string) => ` एक और विकल्प मुद्रा लोन है: इसी कारोबार के लिए ${loan} (किस्त ${emi}, सरकारी सहायता नहीं)।`,
     edpCourse: { short: "छोटा", long: "लंबा" },
     quotation: "कोटेशन की जाँच",
     notDone: "- अभी नहीं की गई।",
@@ -187,7 +185,7 @@ export async function handoverBriefPdf(file: ProjectFileDoc, opts: ReportOptions
   if (r.edpTraining) small(r.edpTraining.required ? t.edp(t.edpCourse[r.edpTraining.course]) : t.edpOptional);
   if (p.workingCapitalLimit?.overP) small(t.wc(Math.round(p.workingCapitalLimit.maxShare * 100), rsP(p.workingCapitalLimit.overP)));
   const notice = schemeNotice(input);
-  if (notice) small(t.closed(formatDate(new Date(notice.checkedOn), lang)) + (notice.mudra ? t.planB(rs(notice.mudra.loan), rs(notice.mudra.emi)) : ""));
+  if (notice) small(`- ${notice[lang]}` + (notice.mudra ? t.mudraOption(rs(notice.mudra.loan), rs(notice.mudra.emi)) : ""));
   doc.moveDown(0.4);
 
   small(t.quotation, 10, true);

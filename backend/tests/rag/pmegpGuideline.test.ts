@@ -89,7 +89,7 @@ describe("answers about PMEGP", () => {
     ["Do I have to pledge my gold as security?", "क्या कुछ गिरवी रखना होगा?", 13, /₹10,00,000/],
     ["How many years to repay the loan?", "लोन कितने साल में चुकाना है?", 10, /3 to 7 years/],
     ["Can I buy land with it?", "क्या ज़मीन ख़रीद सकती हूँ?", 6, /land cannot/],
-    ["When can I apply?", "आवेदन कब कर सकती हूँ?", 10, /official website.*closed/],
+    ["When can I apply?", "आवेदन कब कर सकती हूँ?", 10, /online.*official PMEGP portal or your nearest DIC\/KVIC office; check the latest status there/],
     ["Do I need Aadhaar?", "क्या आधार चाहिए?", 11, /never here/],
     ["How long does it take to get the loan?", "लोन मिलने में कितना समय लगेगा?", 13, /decide within 30 days/],
     ["What if my application is rejected?", "आवेदन रद्द हो गया तो?", 13, /told the reason/],

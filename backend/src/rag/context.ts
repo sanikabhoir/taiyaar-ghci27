@@ -125,9 +125,7 @@ function pmegpFacts(ctx: AskContext): Fact[] {
   const repayMin = cfg.v<number>("pmegp.repayment_years.min");
   const repayMax = cfg.v<number>("pmegp.repayment_years.max");
   const bankDays = cfg.v<number>("pmegp.bank_decision_days");
-  const closed = !cfg.v<{ open: boolean }>("pmegp.application_status").open;
-  const closedHi = closed ? " जब हमने पिछली बार देखा, वहाँ नए आवेदन बंद थे; पहले वेबसाइट देखें या DIC से पूछें।" : "";
-  const closedEn = closed ? " When we last looked, new applications were closed there; check the website or ask the DIC first." : "";
+  const apply = cfg.v<{ hi: string; en: string }>("pmegp.where_to_apply");
   return [
     {
       id: "subsidy",
@@ -286,8 +284,8 @@ function pmegpFacts(ctx: AskContext): Fact[] {
       id: "how_to_apply",
       keys: ["how to apply", "how do i apply", "where do i apply", "when can i apply", "can i apply now", "where to apply", "online", "offline", "aavedan kaise", "apply kaise", "आवेदन कैसे", "आवेदन कब", "कब आवेदन", "आवेदन कहाँ", "ऑनलाइन"],
       text: {
-        hi: `PMEGP का आवेदन सिर्फ़ PMEGP की सरकारी वेबसाइट पर होता है, काग़ज़ पर नहीं।${closedHi}`,
-        en: `You can apply for PMEGP only on the official website, pmegp.msme.gov.in, not on paper.${closedEn}`,
+        hi: `PMEGP का आवेदन ऑनलाइन होता है, काग़ज़ पर नहीं। ${apply.hi}`,
+        en: `PMEGP applications are made online, not on paper. ${apply.en}`,
       },
       param: "pmegp.online_only",
     },

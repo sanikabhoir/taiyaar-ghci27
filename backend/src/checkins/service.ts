@@ -5,6 +5,7 @@ import YAML from "yaml";
 import { unitFor, type UnitWords, unitWords } from "../config/data.js";
 import { checkinParamsFromConfig } from "../config/engineParams.js";
 import type { ProjectFileDoc } from "../db/repositories.js";
+import type { BusinessType } from "../engine/types.js";
 import { type CheckinStatus, evaluateWeek, type WeekInput, type WeekResult, weeklyPlanUnits } from "../engine/checkin.js";
 import { groupIndian, toRupees } from "../engine/money.js";
 import { engineNumbers } from "../engine/numbers.js";
@@ -22,6 +23,8 @@ export interface Fix {
   status: CheckinStatus[];
   /** Only for "watch": the problem this fix is for ("none" = general). */
   problem?: string;
+  /** Only these kinds of business; missing = any. */
+  business?: BusinessType[];
   hi: string;
   en: string;
 }
@@ -47,13 +50,13 @@ export interface PreviousAdvice {
 const SAME_AS_LAST = { hi: "पिछले हफ़्ते वाली सलाह ही: ", en: "Same advice as last week: " } as const;
 
 /**
- * One suggestion for the status and the problem she picked. Growth tips when sales are on or above plan;
+ * One suggestion for the status, the problem she picked and her kind of business. Growth tips when sales are on or above plan;
  * a practical fix for her problem on "watch"; the bank branch only when "at risk". Consecutive weeks get
  * different advice, unless the status and the problem are both unchanged (then it says so).
  */
-export function pickAdvice(status: CheckinStatus, problem: string, previous?: PreviousAdvice | null): { fix: Fix; repeated: boolean; text: { hi: string; en: string } } {
+export function pickAdvice(status: CheckinStatus, problem: string, business: BusinessType, previous?: PreviousAdvice | null): { fix: Fix; repeated: boolean; text: { hi: string; en: string } } {
   const { fixes } = loadFixes();
-  let pool = fixes.filter((f) => f.status.includes(status));
+  let pool = fixes.filter((f) => f.status.includes(status) && (!f.business || f.business.includes(business)));
   if (status === "watch") {
     const forProblem = pool.filter((f) => (f.problem ?? "none") === problem);
     pool = forProblem.length ? forProblem : pool.filter((f) => (f.problem ?? "none") === "none");
@@ -125,7 +128,7 @@ export async function evaluateAndDescribe(
   const result = evaluateWeek(plan, history, week, checkinParamsFromConfig());
   const input = history.find((h) => h.week === week)!;
   const prev = previous ? { status: previous.result.status, problem: previous.input.problem, fixId: previous.fixId } : null;
-  const advice = pickAdvice(result.status, input.problem, prev);
+  const advice = pickAdvice(result.status, input.problem, file.input.businessType, prev);
   const units = unitWords(file.input.businessType);
   const tpl = (l: Lang) => messageTemplate(result, units, l);
   const other: Lang = lang === "hi" ? "en" : "hi";

@@ -1,10 +1,9 @@
-/** PMEGP is not taking new applications: said plainly, with the date we looked, the official link and a way forward. */
-import { day, inr } from "../lib/format";
+/** Where to apply for PMEGP, with the official link, and a Mudra loan as another option to compare. */
+import { inr } from "../lib/format";
 import { type StringKey, useI18n } from "../lib/i18n";
 import { Notice } from "./ui";
 
 export interface SchemeNoticeData {
-  checkedOn: string;
   url: string;
   hi: string;
   en: string;
@@ -12,15 +11,14 @@ export interface SchemeNoticeData {
 }
 
 export function SchemeNotice({ notice }: { notice: SchemeNoticeData }) {
-  const { t, lang, pick } = useI18n();
+  const { t, pick } = useI18n();
   const m = notice.mudra;
   return (
     <div data-testid="scheme-notice">
-      <Notice kind="warn">
+      <Notice kind="info">
         <h2 className="text-lg font-bold">{t("notice.title")}</h2>
         <p className="mt-1">{pick(notice.hi, notice.en)}</p>
         <p className="mt-1 text-sm">
-          {t("notice.checked", { date: day(notice.checkedOn, lang) })}{" "}
           <a href={notice.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-brand underline">
             {t("notice.link")}
           </a>

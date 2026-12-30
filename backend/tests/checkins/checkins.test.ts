@@ -6,12 +6,12 @@ import { loadBenchmark, loadPersona } from "../../src/config/data.js";
 import { checkinParamsFromConfig, paramsFromConfig } from "../../src/config/engineParams.js";
 import type { ProjectFileDoc } from "../../src/db/repositories.js";
 import { evaluateWeek, type WeekInput, weeklyPlanUnits } from "../../src/engine/checkin.js";
-import { ProjectInputSchema, type Plan } from "../../src/engine/types.js";
+import { BUSINESS_TYPES, ProjectInputSchema, type Plan } from "../../src/engine/types.js";
 import { evaluateProject } from "../../src/engine/verdict.js";
 import { isPureLanguage } from "../../src/lib/lang.js";
 import { getLLM } from "../../src/llm/index.js";
 import { overrideMock } from "../../src/llm/mock.js";
-import { evaluateAndDescribe, loadDemoSeries, pickAdvice, simulatedWeek } from "../../src/checkins/service.js";
+import { evaluateAndDescribe, loadDemoSeries, loadFixes, pickAdvice, simulatedWeek } from "../../src/checkins/service.js";
 import { chosenEvaluation } from "../../src/outputs/facts.js";
 import { signUp } from "../helpers/auth.js";
 import { startTestDb, stopTestDb } from "../helpers/db.js";
@@ -104,11 +104,44 @@ describe("Meena's 12-week sample series (simulated)", () => {
 
 describe("fixes", () => {
   it("by status first; the problem decides the fix only on 'watch'", () => {
-    expect(pickAdvice("on_track", "low_orders").fix.kind).toBe("growth");
-    expect(pickAdvice("watch", "low_orders").fix.id).toBe("watch_low_orders");
-    expect(pickAdvice("watch", "none").fix.id).toBe("watch_general");
-    expect(pickAdvice("at_risk", "low_orders").fix.kind).toBe("bank");
-    expect(() => pickAdvice("unknown" as never, "none")).toThrow();
+    expect(pickAdvice("on_track", "low_orders", "tailoring").fix.kind).toBe("growth");
+    expect(pickAdvice("watch", "low_orders", "tailoring").fix.id).toBe("watch_low_orders");
+    expect(pickAdvice("watch", "none", "tailoring").fix.id).toBe("watch_general");
+    expect(pickAdvice("at_risk", "low_orders", "tailoring").fix.kind).toBe("bank");
+    expect(() => pickAdvice("unknown" as never, "none", "tailoring")).toThrow();
+  });
+  it("'Fewer orders' gives advice for her kind of business", () => {
+    expect(pickAdvice("watch", "low_orders", "tailoring").fix.en).toMatch(/new designs/);
+    expect(pickAdvice("watch", "low_orders", "snacks").fix.en).toMatch(/taste packets.*grocery/);
+    expect(pickAdvice("watch", "low_orders", "beauty_parlour").fix.en).toMatch(/customers who have not visited/);
+  });
+  it("no tailoring words in any advice a snack or parlour owner can get, in either language", () => {
+    const tailoring = /design|boutique|stitch|cloth|new work|piece|leftover|डिज़ाइन|बुटीक|सिलाई|कपड़|नए काम|बचे हुए/i;
+    const { problems, fixes } = loadFixes();
+    for (const business of ["snacks", "beauty_parlour"] as const) {
+      const list = fixes.filter((f) => !f.business || f.business.includes(business));
+      for (const f of list) expect(`${f.en} ${f.hi}`, `${business}/${f.id}`).not.toMatch(tailoring);
+    }
+    for (const business of BUSINESS_TYPES)
+      for (const { id: problem } of problems) {
+        // two for each problem, both for her business, so a second weak week can get different advice
+        const own = fixes.filter((f) => f.status.includes("watch") && (f.problem ?? "none") === problem && (!f.business || f.business.includes(business)));
+        expect(own.length, `${business}/${problem}`).toBeGreaterThanOrEqual(2);
+        const first = pickAdvice("watch", problem, business).fix;
+        expect(own).toContainEqual(first);
+        const next = pickAdvice("watch", problem, business, { status: "on_track", problem, fixId: first.id });
+        expect(own).toContainEqual(next.fix);
+        expect(next.fix.id).not.toBe(first.id);
+      }
+    for (const f of fixes) expect(isPureLanguage(f.en, "en") && isPureLanguage(f.hi, "hi"), f.id).toBe(true);
+  });
+  it("the stored check-in uses the business in her file", async () => {
+    const sunita = fileFor("sunita");
+    const low = Math.round(weeklyPlanUnits(chosenEvaluation(sunita).plan, 6, 1) * 0.7);
+    const r = await evaluateAndDescribe(null, sunita, [{ week: 1, unitsSold: low, daysWorked: 6, problem: "low_orders" }], 1, "en");
+    expect(r.result.status).toBe("watch");
+    expect(r.fixId).toBe("watch_low_orders_snacks");
+    expect(r.fixEn).not.toMatch(/design|boutique/i);
   });
 });
 

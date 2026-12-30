@@ -54,9 +54,9 @@ function pdfAllowed(file: ProjectFileDoc): number[] {
     .leaves()
     .map(([, l]) => l.value)
     .filter((v): v is number => typeof v === "number");
-  // the brief also names the day the PMEGP portal was checked, and the same business as a Mudra loan (engine figures)
+  // the brief also gives the same business as a Mudra loan (engine figures)
   const notice = schemeNotice(file.input);
-  const noticeNums = notice ? [Number(notice.checkedOn.slice(8)), notice.mudra?.loan ?? 0, notice.mudra?.emi ?? 0] : [];
+  const noticeNums = notice ? [notice.mudra?.loan ?? 0, notice.mudra?.emi ?? 0] : [];
   const faqQuestion = file.input.scheme === "mudra" ? [19] : []; // the source of "no subsidy": Mudra FAQ, question 19
   return buildAllowedSet([...noticeNums, ...faqQuestion, ...engineNumbers(file.result), ...engineNumbers({ cfg: cfgNums }), ...cfgNums.map((n) => n * 100), ...numbersIn(file.result.reasons.map((r) => `${r.textEn} ${r.fixEn} ${r.textHi} ${r.fixHi}`).join(" ")), ...DATE_NUMBERS]);
 }
@@ -159,6 +159,12 @@ describe("PDF project report and handover brief", () => {
     expect(text).not.toContain("All readiness checks pass");
   });
 
+  it("the PMEGP brief says where to apply, with Mudra as another option", async () => {
+    const text = (await pdfPages(await handoverBriefPdf(fileFor("sunita"), { isSample: false, generatedAt: GENERATED, lang: "en" }))).join(" ").replace(/\s+/g, " ");
+    expect(text).toContain("Apply through the official PMEGP portal or your nearest DIC/KVIC office; check the latest status there.");
+    expect(text).toContain("Another option is a Mudra loan");
+    expect(text).not.toMatch(/cannot be submitted|closed/i);
+  });
   it("the brief carries quotation and rehearsal status when present", async () => {
     const file = fileFor("meena", "suggested");
     const pdf = await handoverBriefPdf(

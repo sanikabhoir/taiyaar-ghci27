@@ -44,8 +44,7 @@ describe("scaffold", () => {
       expect(leaf.source, p).toBeTruthy();
       const isRule = /^(pmegp|mudra|documents\.pmegp)\b/.test(p) && !/^Planning assumption/.test(leaf.source);
       expect(leaf.verified, p).toBe(isRule);
-      // the portal notice is a web page that changes, so it has a date and a link instead
-      if (isRule && p !== "pmegp.application_status" && !p.endsWith(".name")) expect(leaf.checked, p).toBeTruthy();
+      if (isRule && !p.endsWith(".name")) expect(leaf.checked, p).toBeTruthy();
     }
   });
 });

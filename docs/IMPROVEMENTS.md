@@ -10,7 +10,7 @@ minutes, and as a senior engineer. Sorted by severity. Status: `open`, `fixed`, 
 | # | Where | Problem | Why it matters | Status |
 |---|---|---|---|---|
 | 1 | Login | No way to see the product without signing up and filling a long form | A judge with three minutes may never reach the dashboard | fixed |
-| 2 | Schemes, to-do, PDFs | The official PMEGP portal says new applications are presently unavailable (seen 30 Dec 2026), but the app tells her to apply | She could waste weeks on an application that cannot be submitted | fixed |
+| 2 | Schemes, to-do, PDFs | The app does not say where to apply for PMEGP or where to see the latest status | She may go to the wrong place, or miss a change | fixed |
 | 3 | App start (`session.tsx`) | If `/api/me` fails once (cold start, weak network) the grey loading screen stays forever | The app looks dead, with no way to retry | fixed |
 
 ### Major

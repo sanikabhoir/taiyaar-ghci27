@@ -5,7 +5,8 @@
 #   above_plan / on_track -> a positive message with a growth tip (kind: growth)
 #   watch                 -> one practical fix for the problem she picked (problem: none = general)
 #   at_risk               -> only here: talk to the bank branch early (kind: bank)
-# Each status/problem has at least two, so consecutive weeks do not repeat the same advice unless the
+# `business` (optional) limits a suggestion to those kinds of business; without it the suggestion fits any of them.
+# Each status/problem has at least two per business, so consecutive weeks do not repeat the same advice unless the
 # status and the problem are both unchanged (then the app says it is the same advice as last week).
 problems:
   - {id: none, hi: "कोई दिक्कत नहीं", en: "No problem"}
@@ -27,9 +28,22 @@ fixes:
     status: [above_plan]
     hi: "माँग अच्छी है। थोक बाज़ार से थोड़ा ज़्यादा माल एक साथ लेने की सोचिए, ताकि बड़े ऑर्डर भी ले सकें।"
     en: "Demand is good. Consider buying a little more stock in bulk so you can take bigger orders."
+  - id: grow_channel_snacks
+    kind: growth
+    status: [above_plan, on_track]
+    business: [snacks]
+    hi: "अच्छा चल रहा है। बिक्री का एक और रास्ता आज़माइए: पास की किसी नई किराना दुकान को चखने के लिए पैकेट दीजिए, या हफ़्ते के बाज़ार में स्टॉल लगाइए।"
+    en: "Good going. Try a second sales channel: give taste samples to one more grocery shop nearby, or set up a stall at the weekly market."
+  - id: grow_channel_parlour
+    kind: growth
+    status: [above_plan, on_track]
+    business: [beauty_parlour]
+    hi: "अच्छा चल रहा है। नई ग्राहक जोड़िए: पक्की ग्राहकों से कहिए कि अपनी सहेली को साथ लाएँ, या शादी के मौसम की बुकिंग पहले से लीजिए।"
+    en: "Good going. Bring in new customers: ask regular customers to bring a friend, or take bookings early for the wedding season."
   - id: grow_channel
     kind: growth
     status: [above_plan, on_track]
+    business: [tailoring]
     hi: "अच्छा चल रहा है। बिक्री का एक और रास्ता आज़माइए: पुराने ग्राहकों को फ़ोन पर नए काम की फ़ोटो भेजिए, या हफ़्ते के बाज़ार में स्टॉल लगाइए।"
     en: "Good going. Try a second sales channel: send photos of new work to past customers by phone, or set up a stall at the weekly market."
   - id: grow_record
@@ -38,16 +52,46 @@ fixes:
     hi: "सब ठीक है। रोज़ की बिक्री लिखते रहिए, और हर हफ़्ते किस्त के लिए पैसा अलग रखते रहिए।"
     en: "All good. Keep writing down daily sales and keep setting aside money for the instalment every week."
   # --- watch: one practical fix for the problem she picked ---
+  - id: watch_low_orders_snacks
+    kind: fix
+    status: [watch]
+    problem: low_orders
+    business: [snacks]
+    hi: "पास की किराना और चाय की दुकानों को चखने के लिए छोटे पैकेट दीजिए, और हर हफ़्ते का पक्का ऑर्डर माँगिए।"
+    en: "Give small taste packets to nearby grocery and tea shops, and ask each for a fixed weekly order."
+  - id: watch_low_orders_snacks_2
+    kind: fix
+    status: [watch]
+    problem: low_orders
+    business: [snacks]
+    hi: "त्योहार, शादी और दफ़्तर के लिए नाश्ते के पैकेट के ऑर्डर माँगिए, और एक साथ कई पैकेट लेने पर थोड़ी छूट दीजिए।"
+    en: "Ask for snack packet orders for festivals, weddings and offices, and give a small discount when someone buys many packets."
+  - id: watch_low_orders_parlour
+    kind: fix
+    status: [watch]
+    problem: low_orders
+    business: [beauty_parlour]
+    hi: "जो ग्राहक कुछ हफ़्तों से नहीं आईं, उन्हें फ़ोन या संदेश कीजिए, और कम भीड़ वाले दिनों के लिए छोटी छूट दीजिए।"
+    en: "Call or message customers who have not visited for a few weeks, and offer a small discount on quiet days."
+  - id: watch_low_orders_parlour_2
+    kind: fix
+    status: [watch]
+    problem: low_orders
+    business: [beauty_parlour]
+    hi: "शादी और त्योहार की बुकिंग पहले से लीजिए, और पक्की ग्राहकों से कहिए कि अपनी सहेली को साथ लाएँ।"
+    en: "Take wedding and festival bookings in advance, and ask regular customers to bring a friend."
   - id: watch_low_orders
     kind: fix
     status: [watch]
     problem: low_orders
+    business: [tailoring]
     hi: "पुराने ग्राहकों को नए डिज़ाइन की फ़ोटो भेजिए, और पास के स्कूल, बुटीक या दुकान से पक्का ऑर्डर माँगिए।"
     en: "Send photos of new designs to past customers, and ask a nearby school, boutique or shop for a firm order."
   - id: watch_low_orders_2
     kind: fix
     status: [watch]
     problem: low_orders
+    business: [tailoring]
     hi: "पाँच पड़ोसियों या जान-पहचान वालों को अपने काम के बारे में बताइए, और एक साथ कई सामान लेने पर थोड़ी छूट दीजिए।"
     en: "Tell five neighbours or acquaintances about your work, and give a small discount on bigger orders."
   - id: watch_price
@@ -68,10 +112,25 @@ fixes:
     problem: raw_material_costly
     hi: "थोक बाज़ार से एक साथ माल लीजिए, और दो दुकानों के दाम मिलाइए। ज़रूरत हो तो दाम थोड़ा बढ़ाइए।"
     en: "Buy in bulk from the wholesale market and compare two suppliers. Raise prices slightly if needed."
+  - id: watch_raw_material_snacks_2
+    kind: fix
+    status: [watch]
+    problem: raw_material_costly
+    business: [snacks]
+    hi: "हर पैकेट में कितना तेल, बेसन और मसाला लगता है, यह लिखिए, और उतना ही बनाइए जितना उस हफ़्ते बिक जाए।"
+    en: "Note how much oil, flour and spice each packet uses, and make only what will sell that week."
+  - id: watch_raw_material_parlour_2
+    kind: fix
+    status: [watch]
+    problem: raw_material_costly
+    business: [beauty_parlour]
+    hi: "हर सेवा में कितना सामान लगता है, यह लिखिए, और नाप कर ही इस्तेमाल कीजिए, ताकि बर्बादी कम हो।"
+    en: "Note how much product each service uses, and measure it out every time so less is wasted."
   - id: watch_raw_material_2
     kind: fix
     status: [watch]
     problem: raw_material_costly
+    business: [tailoring]
     hi: "हर सामान में कितना माल लगता है, यह लिखिए, और बचे हुए माल से छोटा सामान बनाकर बर्बादी कम कीजिए।"
     en: "Note how much material each piece uses, and cut waste by making small items from leftovers."
   - id: watch_health

@@ -60,7 +60,7 @@ describe("status from the rolling average (thresholds in config)", () => {
   it("high-sales weeks give 'Above plan' with a growth tip", () => {
     const r = evaluateWeek(plan, weeks([1.3, 1.3, 1.3]), 3, params);
     expect(r.status).toBe("above_plan");
-    const a = pickAdvice("above_plan", "none");
+    const a = pickAdvice("above_plan", "none", "tailoring");
     expect(a.fix.kind).toBe("growth");
     expect(a.fix.en).not.toMatch(BANK);
   });
@@ -68,7 +68,7 @@ describe("status from the rolling average (thresholds in config)", () => {
   it("a near-plan week gives 'On track'", () => {
     expect(evaluateWeek(plan, weeks([0.97]), 1, params).status).toBe("on_track");
     expect(evaluateWeek(plan, weeks([1, 1.05, 0.95]), 3, params).status).toBe("on_track");
-    expect(pickAdvice("on_track", "none").fix.en).not.toMatch(BANK);
+    expect(pickAdvice("on_track", "none", "tailoring").fix.en).not.toMatch(BANK);
   });
 
   it("one low week after two high weeks gives 'Watch', not 'At risk'", () => {
@@ -92,28 +92,28 @@ describe("status from the rolling average (thresholds in config)", () => {
 
 describe("suggestions depend on the status and the problem", () => {
   it("only 'At risk' suggests talking to the bank branch", () => {
-    expect(pickAdvice("at_risk", "none").fix.en).toMatch(BANK);
+    expect(pickAdvice("at_risk", "none", "tailoring").fix.en).toMatch(BANK);
     for (const s of ["above_plan", "on_track", "watch"] as const) for (const p of ["none", "low_orders", "price_pressure", "raw_material_costly", "health_family"])
-      expect(pickAdvice(s, p).fix.en, `${s}/${p}`).not.toMatch(BANK);
+      expect(pickAdvice(s, p, "tailoring").fix.en, `${s}/${p}`).not.toMatch(BANK);
   });
 
   it("'Watch' gives a practical fix for the problem she picked", () => {
-    expect(pickAdvice("watch", "low_orders").fix.problem).toBe("low_orders");
-    expect(pickAdvice("watch", "price_pressure").fix.problem).toBe("price_pressure");
-    expect(pickAdvice("watch", "raw_material_costly").fix.problem).toBe("raw_material_costly");
-    expect(pickAdvice("watch", "health_family").fix.problem).toBe("health_family");
+    expect(pickAdvice("watch", "low_orders", "tailoring").fix.problem).toBe("low_orders");
+    expect(pickAdvice("watch", "price_pressure", "tailoring").fix.problem).toBe("price_pressure");
+    expect(pickAdvice("watch", "raw_material_costly", "tailoring").fix.problem).toBe("raw_material_costly");
+    expect(pickAdvice("watch", "health_family", "tailoring").fix.problem).toBe("health_family");
   });
 
   it("no repeat in consecutive weeks unless status and problem are unchanged; then it says so", () => {
-    const first = pickAdvice("watch", "low_orders");
-    const same = pickAdvice("watch", "low_orders", { status: "watch", problem: "low_orders", fixId: first.fix.id });
+    const first = pickAdvice("watch", "low_orders", "tailoring");
+    const same = pickAdvice("watch", "low_orders", "tailoring", { status: "watch", problem: "low_orders", fixId: first.fix.id });
     expect(same.fix.id).toBe(first.fix.id);
     expect(same.repeated).toBe(true);
     expect(same.text.en).toMatch(/same advice as last week/i);
     expect(same.text.hi).toContain("पिछले हफ़्ते वाली सलाह");
-    const changed = pickAdvice("on_track", "none", { status: "on_track", problem: "low_orders", fixId: pickAdvice("on_track", "none").fix.id });
+    const changed = pickAdvice("on_track", "none", "tailoring", { status: "on_track", problem: "low_orders", fixId: pickAdvice("on_track", "none", "tailoring").fix.id });
     expect(changed.repeated).toBe(false);
-    expect(changed.fix.id).not.toBe(pickAdvice("on_track", "none").fix.id);
+    expect(changed.fix.id).not.toBe(pickAdvice("on_track", "none", "tailoring").fix.id);
   });
 
   it("the note shows the suggestion once (the note has no suggestion; the fix is shown on its own)", async () => {

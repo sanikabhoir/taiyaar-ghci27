@@ -76,10 +76,11 @@ describe("Schemes", () => {
     renderWithApp(<App />, { lang: "en", route: "/schemes" });
     return screen.findByTestId("scheme-summary");
   };
-  it("PMEGP closed: the date, the official link and the Mudra figures", async () => {
-    await open({}, { checkedOn: "2026-12-30", url: "https://pmegp.msme.gov.in/", hi: "अभी नहीं", en: "New applications cannot be submitted right now.", mudra: { category: "kishore", projectCost: 136000, ownContribution: 13600, loan: 122400, emi: 2884, verdict: "READY" } });
+  it("PMEGP: where to apply, the official link, and Mudra as another option", async () => {
+    await open({}, { url: "https://pmegp.msme.gov.in/", hi: "सरकारी वेबसाइट से आवेदन करें।", en: "Apply through the official PMEGP portal or your nearest DIC/KVIC office; check the latest status there.", mudra: { category: "kishore", projectCost: 136000, ownContribution: 13600, loan: 122400, emi: 2884, verdict: "READY" } });
     const n = screen.getByTestId("scheme-notice");
-    expect(n).toHaveTextContent("30 December 2026");
+    expect(n).toHaveTextContent("Apply through the official PMEGP portal or your nearest DIC/KVIC office; check the latest status there.");
+    expect(n).toHaveTextContent("Another option: a Mudra loan");
     expect(screen.getByRole("link", { name: /official PMEGP website/ })).toHaveAttribute("href", "https://pmegp.msme.gov.in/");
     expect(screen.getByTestId("plan-b")).toHaveTextContent("₹1,22,400");
   });

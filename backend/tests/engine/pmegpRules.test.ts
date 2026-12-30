@@ -96,11 +96,13 @@ describe("papers and next steps", () => {
   });
 });
 
-describe("PMEGP is not taking applications", () => {
-  it("she is told when we looked, and gets the Mudra figures from the engine", () => {
+describe("where to apply for PMEGP", () => {
+  it("she gets the official portal or office, and Mudra as another option with engine figures", () => {
     const r = run();
     const n = schemeNotice(r.input)!;
-    expect(n.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(n.en).toBe("Apply through the official PMEGP portal or your nearest DIC/KVIC office; check the latest status there.");
+    expect(n.hi).toMatch(/DIC\/KVIC/);
+    expect(n.url).toBe("https://pmegp.msme.gov.in/");
     const m = run({ scheme: "mudra" }).full.plan;
     expect(n.mudra).toMatchObject({ category: "kishore", loan: m.means.loanP / 100, ownContribution: m.means.ownContributionP / 100 });
   });

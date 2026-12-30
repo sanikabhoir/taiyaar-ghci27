@@ -18,7 +18,6 @@
 #        pages 28-29 negative list
 #   2. Mudra FAQ, https://www.mudra.org.in/faq (stored in data/schemes/mudra_faq.html). A web page, so
 #      question numbers are given instead of pages: Q4 loan categories, Q19 subsidy, Q25 collateral.
-#   3. PMEGP portal notice about new applications, https://pmegp.msme.gov.in/ (a web page, no page number).
 #
 # Every parameter is an object with:
 #   value:    the number / list the code uses
@@ -62,15 +61,14 @@ pmegp:
   working_capital_max_share:
     manufacturing: {value: 0.4, source: "PMEGP Guidelines, 8.3 Bank Finance", checked: {page: 9, quote: "component should not be more than 40% of the project cost"}, verified: true}
     service: {value: 0.6, source: "PMEGP Guidelines, 8.3 Bank Finance", checked: {page: 9, quote: "the Working Capital shall not be more than 60% of the project cost"}, verified: true}
-  # What the official portal says about new applications. Look again and update `checked_on` before relying on it.
-  application_status:
+  # Shown on the schemes page, in the scheme answers and in the handover brief.
+  where_to_apply:
     value:
-      open: false
-      checked_on: "2026-12-30"
       url: "https://pmegp.msme.gov.in/"
-      en: "When we last looked, the official PMEGP portal said that new applications cannot be submitted right now. They will open again after the government approves the scheme to continue. Check the portal or ask the DIC first. Until then you can get your papers ready, or ask a bank about a Mudra loan."
-      hi: "जब हमने पिछली बार देखा, PMEGP की सरकारी वेबसाइट पर लिखा था कि अभी नए आवेदन जमा नहीं हो सकते। सरकार से योजना को आगे चलाने की मंज़ूरी मिलने पर आवेदन फिर खुलेंगे। पहले वेबसाइट देखें या DIC से पूछें। तब तक अपने कागज़ तैयार रखें, या बैंक से मुद्रा लोन के बारे में पूछें।"
-    source: "Notice on the PMEGP portal home page (pmegp.msme.gov.in)"
+      en: "Apply through the official PMEGP portal or your nearest DIC/KVIC office; check the latest status there."
+      hi: "PMEGP की सरकारी वेबसाइट या अपने नज़दीकी DIC/KVIC कार्यालय से आवेदन करें; ताज़ा स्थिति वहीं देखें।"
+    source: "PMEGP Guidelines, 11.2 On-line process"
+    checked: {page: 10, quote: "Online applications will be mandatory"}
     verified: true
   bank_decision_days: {value: 30, source: "PMEGP Guidelines, 11.14 Sanction by the bank", checked: {page: 13, quote: "within 30 days"}, verified: true}
   rejection_complaint: {value: true, source: "PMEGP Guidelines, 11.12 Grievances", checked: {page: 13, quote: "can file grievance against such rejection to the GM, DIC"}, verified: true}

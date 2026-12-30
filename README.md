@@ -8,7 +8,7 @@ Built by **Team Shakshuka** (Sanika Bhoir and Shruti Jadhav, SPIT Mumbai) for th
 
 <p>
   <img src="docs/screenshots/dashboard-hi.png" width="200" alt="Dashboard in Hindi: the verdict, the loan and the instalment">
-  <img src="docs/screenshots/schemes-en.png" width="200" alt="Schemes for you: subsidy, own contribution and a portal notice">
+  <img src="docs/screenshots/schemes-en.png" width="200" alt="Schemes for you: subsidy, own contribution and bank loan">
   <img src="docs/screenshots/practice-en.png" width="200" alt="Interview practice with a rating and advice for each answer">
   <img src="docs/screenshots/growth-hi.png" width="200" alt="Growth in Hindi: 12-month and five-year projections">
 </p>
